@@ -26,7 +26,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="3.4" data-width="1080" data-height="1920">
-  <canvas id="world" width="1080" height="1920"></canvas>
+  <canvas id="world" data-quality="fast" width="1080" height="1920"></canvas>
   <div id="shade"></div>
   <div class="clip cg" id="cg0" data-start="0.1" data-duration="1.12" data-track-index="1" data-track-kind="captions"><p><span class="w">دا</span> <span class="w k">الحمرا</span> <span class="w">ده،</span></p></div>
   <div class="clip cg" id="cg1" data-start="1.22" data-duration="2.18" data-track-index="1" data-track-kind="captions"><p><span class="w">د</span> <span class="w">اندلس</span> <span class="w k">وروستۍ</span> <span class="w">کلا.</span></p></div>
@@ -38,8 +38,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 // 3D: the whole place is built and lit by code in assets/scene.js; one frame = one call with the film time
 const hf=window.__hf=window.__hf||{}; hf.buildReady=hf.buildReady||{}; const cv=document.getElementById('world');
 hf.buildReady.world=Promise.resolve().then(function(){ Alhambra.init(cv); Alhambra.render(0); });
-let last=-1,calls=0,draws=0; // the renderer seeks the same moment more than once: draw it only the first time
-window.addEventListener('hf-seek',function(e){ const t=Math.max(0,Math.min(3.7,e.detail.time)); calls++; if(t===last) return; last=t; draws++; Alhambra.render(t); window.__n=calls+'/'+draws; if(draws%10===0) console.warn('seeks/draws '+window.__n); });
+let last=-1; window.addEventListener('hf-seek',function(e){ const t=Math.max(0,Math.min(3.7,e.detail.time)); if(t===last) return; last=t; Alhambra.render(t); });
 const tl=gsap.timeline({paused:true});
 [[0,.1,1.22,[.15,.31,.87]],[1,1.22,3.4,[1.27,1.41,2.13,2.59]]].forEach(function(g){ const p='#cg'+g[0]+' p';
   tl.fromTo(p,{opacity:0,y:16,filter:'blur(8px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.22,ease:'power3.out'},g[1]);

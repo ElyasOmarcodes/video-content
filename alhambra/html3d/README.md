@@ -13,3 +13,15 @@ A test: the "This is the Alhambra" shot (night to morning, 3.4 s) rebuilt in cod
 | `render.sh` | renders the video |
 
 Every frame is a pure function of time, so frames can be rendered in any order.
+
+## Speed on a 4-core CPU, no graphics card
+
+| Version | Per frame |
+| --- | --- |
+| Full (`data-quality` removed from the canvas in `index.html`), first render | about 7.5 s |
+| Fast (`data-quality="fast"`: drawn at 720x1280, lighter trees, enlarged and sharpened) with `browser.sh` | about 2.3 s |
+| The Blender version of this shot, CPU | 21-29 s |
+| Blender on a Kaggle T4 graphics card | 0.6-1.5 s |
+
+`browser.sh` is only for the cloud container: it picks a faster software renderer that HyperFrames' browser otherwise misses.
+Set `HYPERFRAMES_BROWSER_PATH` and `PRODUCER_HEADLESS_SHELL_PATH` to it before `render.sh`.
