@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ps">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>الحمرا</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:'Plex';src:url('assets/fonts/IBMPlexSansArabic-Medium.ttf') format('truetype');font-weight:500;}
+@font-face{font-family:'Plex';src:url('assets/fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype');font-weight:600;}
+@font-face{font-family:'Plex';src:url('assets/fonts/IBMPlexSansArabic-Bold.ttf') format('truetype');font-weight:700;}
+@font-face{font-family:'Ruqaa';src:url('assets/fonts/ArefRuqaa-Bold.ttf') format('truetype');font-weight:700;}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000}
+.shot{position:absolute;inset:0;overflow:hidden} .shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fx{position:absolute;inset:0;pointer-events:none} #black,#flash,#sun{opacity:0} #black{background:#000;z-index:40} #flash{background:radial-gradient(circle at 50% 45%,#fff 0%,#c9f3ff 45%,#6fd3ee 100%);z-index:41;mix-blend-mode:screen} #sun{background:radial-gradient(circle at 50% 52%,#ffe1a0 0%,#ff9a3d 40%,#a12a08 100%);z-index:41;mix-blend-mode:screen}
+#grad{z-index:42;background:linear-gradient(180deg,rgba(6,8,14,.38) 0%,rgba(6,8,14,.26) 26%,rgba(6,8,14,0) 40%,rgba(6,8,14,0) 52%,rgba(6,8,14,.26) 68%,rgba(6,8,14,.42) 100%)}
+.tear{position:absolute;top:-140px;left:-120px;width:300px;height:2200px;z-index:39}
+#gfx,#caps{z-index:50} #caps{z-index:51}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="67.5" data-width="1080" data-height="1920">
+  <div class="shot" id="w-s01" style="z-index:10"><video class="clip" id="v-s01" src="assets/shots/s01.mp4" data-start="0" data-duration="5.267" data-track-index="0" muted playsinline></video></div>
+  <div class="shot" id="w-s02" style="z-index:11"><video class="clip" id="v-s02" src="assets/shots/s02.mp4" data-start="5.0" data-duration="3.733" data-track-index="1" muted playsinline></video></div>
+  <div class="shot" id="w-s03" style="z-index:12"><video class="clip" id="v-s03" src="assets/shots/s03.mp4" data-start="8.2" data-duration="5.667" data-track-index="0" muted playsinline></video></div>
+  <div class="shot" id="w-s04" style="z-index:13"><video class="clip" id="v-s04" src="assets/shots/s04.mp4" data-start="13.6" data-duration="2.5" data-track-index="1" muted playsinline></video></div>
+  <div class="shot" id="w-s05" style="z-index:14"><video class="clip" id="v-s05" src="assets/shots/s05.mp4" data-start="15.667" data-duration="2.5" data-track-index="0" muted playsinline></video></div>
+  <div class="shot" id="w-s06" style="z-index:15"><video class="clip" id="v-s06" src="assets/shots/s06.mp4" data-start="17.867" data-duration="5.6" data-track-index="1" muted playsinline></video></div>
+  <div class="shot" id="w-s07" style="z-index:16"><video class="clip" id="v-s07" src="assets/shots/s07.mp4" data-start="23.167" data-duration="5.067" data-track-index="0" muted playsinline></video></div>
+  <div class="shot" id="w-s08" style="z-index:17"><video class="clip" id="v-s08" src="assets/shots/s08.mp4" data-start="28.0" data-duration="3.933" data-track-index="1" muted playsinline></video></div>
+  <div class="shot" id="w-s09" style="z-index:18"><video class="clip" id="v-s09" src="assets/shots/s09.mp4" data-start="31.667" data-duration="3.5" data-track-index="0" muted playsinline></video></div>
+  <div class="shot" id="w-s10" style="z-index:19"><video class="clip" id="v-s10" src="assets/shots/s10.mp4" data-start="34.9" data-duration="6.433" data-track-index="1" muted playsinline></video></div>
+  <div class="shot" id="w-s11a" style="z-index:20"><video class="clip" id="v-s11a" src="assets/shots/s11a.mp4" data-start="41.067" data-duration="4.2" data-track-index="0" muted playsinline></video></div>
+  <div class="shot" id="w-s11b" style="z-index:21"><video class="clip" id="v-s11b" src="assets/shots/s11b.mp4" data-start="45.0" data-duration="3.4" data-track-index="1" muted playsinline></video></div>
+  <div class="shot" id="w-s12" style="z-index:22"><video class="clip" id="v-s12" src="assets/shots/s12.mp4" data-start="48.167" data-duration="2.5" data-track-index="0" muted playsinline></video></div>
+  <div class="shot" id="w-s13" style="z-index:23"><video class="clip" id="v-s13" src="assets/shots/s13.mp4" data-start="50.4" data-duration="3.0" data-track-index="1" muted playsinline></video></div>
+  <div class="shot" id="w-s14" style="z-index:24"><video class="clip" id="v-s14" src="assets/shots/s14.mp4" data-start="53.067" data-duration="9.533" data-track-index="0" muted playsinline></video></div>
+  <div class="shot" id="w-s15" style="z-index:25"><video class="clip" id="v-s15" src="assets/shots/s15.mp4" data-start="62.2" data-duration="5.3" data-track-index="1" muted playsinline></video></div>
+  <img class="tear" id="tearA" src="assets/tear.png" alt="" /><img class="tear" id="tearB" src="assets/tear.png" alt="" />
+  <div class="fx" id="black"></div><div class="fx" id="flash"></div><div class="fx" id="sun"></div><div class="fx" id="grad"></div>
+  <div id="gfx" data-composition-id="graphics" data-composition-src="compositions/graphics.html" data-start="0" data-duration="67.5" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+  <div id="caps" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="67.5" data-track-index="3" data-track-kind="captions" data-width="1080" data-height="1920"></div>
+  <audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="67.5" data-track-index="4" data-volume="1"></audio>
+</div>
+<script>
+const tl=gsap.timeline({paused:true}); const W='#w-';
+const E=[[129, 0], [128, 20], [128, 40], [133, 60], [135, 80], [136, 100], [133, 120], [131, 140], [135, 160], [136, 180], [137, 200], [139, 220], [144, 240], [149, 260], [154, 280], [152, 300], [154, 320], [154, 340], [157, 360], [159, 380], [158, 400], [155, 420], [151, 440], [147, 460], [151, 480], [154, 500], [154, 520], [155, 540], [154, 560], [151, 580], [147, 600], [150, 620], [146, 640], [147, 660], [148, 680], [145, 700], [148, 720], [151, 740], [149, 760], [145, 780], [142, 800], [139, 820], [137, 840], [135, 860], [136, 880], [129, 900], [124, 920], [124, 940], [124, 960], [127, 980], [129, 1000], [128, 1020], [126, 1040], [125, 1060], [127, 1080], [128, 1100], [127, 1120], [124, 1140], [126, 1160], [126, 1180], [123, 1200], [123, 1220], [120, 1240], [118, 1260], [119, 1280], [116, 1300], [115, 1320], [115, 1340], [117, 1360], [113, 1380], [111, 1400], [109, 1420], [110, 1440], [107, 1460], [107, 1480], [111, 1500], [114, 1520], [117, 1540], [122, 1560], [122, 1580], [122, 1600], [124, 1620], [128, 1640], [129, 1660], [127, 1680], [125, 1700], [133, 1720], [132, 1740], [132, 1760], [131, 1780], [135, 1800], [137, 1820], [137, 1840], [139, 1860], [139, 1880], [138, 1900], [144, 1920], [141, 1940], [142, 1960], [143, 1980], [142, 2000], [137, 2020], [135, 2040], [136, 2060], [131, 2080], [125, 2100], [119, 2120], [119, 2140], [114, 2160], [109, 2180]];
+// helpers: every move is a tween on the shot's wrapper
+const inZoom=function(s,t,from,blur,d){ tl.fromTo(W+s,{scale:from,filter:'blur('+blur+'px)'},{scale:1,filter:'blur(0px)',duration:d||.55,ease:'expo.out'},t); };
+const outZoom=function(s,t,to,blur,d){ tl.fromTo(W+s,{scale:1,filter:'blur(0px)'},{scale:to,filter:'blur('+blur+'px)',duration:d,ease:'power3.in',immediateRender:false},t-d); };
+const fadeIn=function(s,t,d){ tl.fromTo(W+s,{opacity:0},{opacity:1,duration:d,ease:'power1.inOut'},t); };
+tl.set('#black,#flash,#sun',{opacity:0},0);
+const blink=function(id,t,peak,a,b){ tl.fromTo(id,{opacity:0},{opacity:peak,duration:a,ease:'power2.in',immediateRender:false},t-a); tl.fromTo(id,{opacity:peak},{opacity:0,duration:b,ease:'power2.out',immediateRender:false},t); };
+// torn paper: the new picture is uncovered from the right behind a ragged white edge
+const tearOpen=function(s,img,t,d){ const o={x:1300}, el=document.querySelector(W+s); const draw=function(){ el.style.clipPath='polygon('+E.map(function(p){return (o.x+p[0]-0)+'px '+(p[1]-140)+'px';}).join(',')+',2700px 2100px,2700px -160px)'; };
+  draw(); tl.fromTo(o,{x:1300},{x:-420,duration:d,ease:'power2.inOut',onUpdate:draw},t); tl.fromTo(img,{x:1300+120,scaleX:-1},{x:-420+120,scaleX:-1,duration:d,ease:'power2.inOut'},t); };
+fadeIn('s02',5.0,.26);
+tearOpen('s03','#tearA',8.12,.5);
+inZoom('s04',13.6,1.16,14); blink('#black',13.6,.45,.1,.14);
+inZoom('s05',15.667,1.22,12); blink('#flash',15.667,.85,.08,.4);
+outZoom('s05',17.867,1.6,18,.24); inZoom('s06',17.867,1.3,16,.7);
+outZoom('s06',23.167,1.5,16,.24); inZoom('s07',23.167,1.22,14,.7);
+outZoom('s07',28.0,1.9,20,.32); inZoom('s08',28.0,1.24,16,.7);
+inZoom('s09',31.667,1.14,10,.5); blink('#black',31.667,.4,.1,.12);
+tl.fromTo(W+'s10',{y:-1920,filter:'blur(24px)'},{y:0,filter:'blur(0px)',duration:.27,ease:'power3.out'},34.9); tl.fromTo(W+'s09',{y:0},{y:1920,duration:.27,ease:'power3.out',immediateRender:false},34.9);
+tl.fromTo('#black',{opacity:0},{opacity:1,duration:.2,ease:'power2.in',immediateRender:false},40.867); tl.fromTo('#black',{opacity:1},{opacity:0,duration:.5,ease:'power2.out',immediateRender:false},41.067);
+[[-14,9],[11,-8],[-7,5],[4,-3],[0,0]].forEach(function(p,i){ tl.to(W+'s11a',{x:p[0],y:p[1],scale:i<4?1.03:1,duration:.05,ease:'none'},41.57+i*.05); });
+inZoom('s11b',45.0,1.12,12); blink('#black',45.0,.6,.12,.2);
+fadeIn('s12',48.167,.26); blink('#sun',48.2,.42,.16,.7);
+fadeIn('s13',50.4,.26);
+tl.fromTo('#black',{opacity:0},{opacity:1,duration:.25,ease:'power2.in',immediateRender:false},52.817); tl.fromTo('#black',{opacity:1},{opacity:0,duration:.8,ease:'power2.out',immediateRender:false},53.067);
+tearOpen('s15','#tearB',62.1,.52);
+window.__timelines=window.__timelines||{}; window.__timelines['main']=tl;
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+__pycache__/
+node_modules/
+.hyperframes/
+renders/
+alhambra/video/assets/shots/
+alhambra/video/assets/audio/
+alhambra/audio/mix_nomusic.wav
+alhambra/audio/sfx.wav
+alhambra/audio/music.wav
+alhambra/audio/mix.wav
