@@ -6,7 +6,7 @@ F = {int(p[-8:-4]): p for p in glob.glob(f'{src}/{shot}_[0-9][0-9][0-9][0-9].jpg
 # look: contrast, saturation, warmth, bloom, vignette, lift
 L = dict(s01=(1.10, 1.12, .00, .55, .30, 0), s02=(1.10, 1.14, .02, .40, .26, 0), s03=(1.10, 1.12, .02, .32, .28, 0), s04=(1.10, 1.08, .02, .25, .26, 0), s05=(1.10, 1.12, .00, .32, .26, 0), s06=(1.12, 1.14, .02, .30, .28, 0),
          s07=(1.10, 1.12, .02, .32, .26, 0), s08=(1.08, 1.12, .02, .45, .24, 0), s09=(1.09, 1.12, .02, .42, .26, 0), s10=(1.10, 1.12, .02, .50, .28, 0), s11a=(1.10, 1.00, -.02, .30, .32, 0), s11b=(1.03, 1.08, .01, .40, .26, 0),
-         s12=(1.10, 1.14, .02, .50, .28, 0), s13=(1.10, 1.12, .02, .45, .30, 0), s14=(1.10, 1.10, .01, .60, .32, 0), s15=(1.12, 1.14, .01, .50, .30, 0))[shot]
+         s12=(1.06, 1.12, .02, .50, .22, 1.5), s13=(1.10, 1.12, .02, .45, .30, 0), s14=(1.10, 1.10, .01, .60, .32, 0), s15=(1.12, 1.14, .01, .50, .30, 0))[shot]
 h0, w0 = cv2.imread(F[last]).shape[:2]; yy, xx = np.mgrid[0:h0, 0:w0].astype('f4'); r = np.sqrt(((xx-w0/2)/(w0*.72))**2+((yy-h0/2)/(h0*.62))**2); VIG = cv2.merge([1-L[4]*np.clip(r-.35, 0, 1.2)**1.7]*3)
 dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); dis.setUseSpatialPropagation(True); cache = {}
 def load(i):
@@ -27,6 +27,9 @@ def frame(i):
     a = max(k for k in F if k < i); b = min(k for k in F if k > i); return between(a, b, (i-a)/(b-a))
 v = np.arange(256)/255; k = L[0]*1.9-1.0; TONE = np.clip(v+k*.42*v*(1-v)*(2*v-1)*1.6, 0, 1).astype('f4'); lw = np.array([.114, .587, .299]); M = (np.diag([1-L[2]*1.6, 1, 1+L[2]*1.6])@(np.eye(3)*L[1]+(1-L[1])*lw[None].repeat(3, 0))).astype('f4')
 def grade(im, i):     # soft S curve -> saturation/warmth -> highlight bloom -> vignette; upscale, sharpening and grain happen in ffmpeg
+    if L[5]:          # lift dark areas by a blurred mask, so the sky keeps its colour
+        m = cv2.GaussianBlur(cv2.resize(cv2.cvtColor(im, 6), (w0//4, h0//4), interpolation=cv2.INTER_AREA), (0, 0), 6).astype('f4')/255; m = 1+L[5]*np.clip(1-m*2.2, 0, 1)**1.5
+        im = cv2.convertScaleAbs(cv2.multiply(im.astype('f4'), cv2.merge([cv2.resize(m, (w0, h0))]*3)))
     x = cv2.transform(cv2.LUT(im, TONE), M); sm = cv2.resize(x, (w0//4, h0//4), interpolation=cv2.INTER_AREA); hl = np.clip(sm-.62, 0, 1)*1.5
     g = np.clip(cv2.GaussianBlur(hl, (0, 0), 5)+cv2.GaussianBlur(hl, (0, 0), 19)*.8, 0, 1)*L[3]; x = 1-cv2.multiply(1-np.clip(x, 0, 1), 1-cv2.resize(g, (w0, h0))); return cv2.convertScaleAbs(cv2.multiply(x, VIG), alpha=255)
 FINISH = f'scale={W}:{H}:flags=lanczos:out_color_matrix=bt709:out_range=tv,unsharp=5:5:0.75:3:3:0,noise=c0s=5:c0f=t'
