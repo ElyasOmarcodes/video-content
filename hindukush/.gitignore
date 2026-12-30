@@ -1,0 +1,9 @@
+# the repository is public: the newsroom's own unpublished material and its fonts stay out of it
+voice.mp3
+script.txt
+captions.srt
+tools/words.json
+scene/photo.jpg
+scene/*.ttf
+output/
+__pycache__/
