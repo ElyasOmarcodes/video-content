@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ps">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>الحمرا – HTML 3D</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:'Plex';src:url('assets/fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype');font-weight:600;}
+@font-face{font-family:'Plex';src:url('assets/fonts/IBMPlexSansArabic-Bold.ttf') format('truetype');font-weight:700;}
+@font-face{font-family:'Ruqaa';src:url('assets/fonts/ArefRuqaa-Bold.ttf') format('truetype');font-weight:700;}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:'Plex';font-weight:700;color:#fff}
+#world{position:absolute;inset:0;width:1080px;height:1920px;display:block}
+#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,8,14,.38) 0%,rgba(6,8,14,.26) 26%,rgba(6,8,14,0) 40%,rgba(6,8,14,0) 52%,rgba(6,8,14,.26) 68%,rgba(6,8,14,.42) 100%)}
+.cg{position:absolute;left:90px;right:90px;top:292px;height:270px;display:flex;align-items:center;justify-content:center;direction:rtl}
+.cg p{font-size:94px;line-height:1.42;text-align:center;text-wrap:balance}
+.w{display:inline-block;margin:0 .06em;opacity:.3;text-shadow:0 2px 5px rgba(4,6,12,.55),0 5px 30px rgba(4,6,12,.7)}
+.w.k,.ttl{background:linear-gradient(180deg,#fff3c4 10%,#f8cd55 50%,#d8961a 92%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 9px rgba(4,6,12,.65))}
+#g-title{position:absolute;left:100px;right:100px;top:1050px;height:430px;text-align:center;direction:rtl}
+.ttl{font-family:'Ruqaa';font-size:290px;line-height:1.12;padding-bottom:12px;filter:drop-shadow(0 4px 5px rgba(4,6,12,.5)) drop-shadow(0 12px 38px rgba(4,6,12,.7))}
+.u{display:flex;align-items:center;justify-content:center;gap:24px;font-size:64px;font-weight:600;line-height:1.4;text-shadow:0 2px 5px rgba(4,6,12,.55),0 5px 30px rgba(4,6,12,.7)}
+.u::before,.u::after{content:'';width:92px;height:4px;border-radius:2px;background:linear-gradient(90deg,#f8cd55,rgba(248,205,85,0))} .u::after{background:linear-gradient(270deg,#f8cd55,rgba(248,205,85,0))}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="3.4" data-width="1080" data-height="1920">
+  <canvas id="world" width="1080" height="1920"></canvas>
+  <div id="shade"></div>
+  <div class="clip cg" id="cg0" data-start="0.1" data-duration="1.12" data-track-index="1" data-track-kind="captions"><p><span class="w">دا</span> <span class="w k">الحمرا</span> <span class="w">ده،</span></p></div>
+  <div class="clip cg" id="cg1" data-start="1.22" data-duration="2.18" data-track-index="1" data-track-kind="captions"><p><span class="w">د</span> <span class="w">اندلس</span> <span class="w k">وروستۍ</span> <span class="w">کلا.</span></p></div>
+  <div class="clip" id="g-title" data-start="0.3" data-duration="3.1" data-track-index="2" data-track-kind="graphics"><div id="t-in"><div class="ttl" id="t-n">الحمرا</div><div class="u">غرناطه، اندلس</div></div></div>
+  <audio id="mix" src="assets/audio/clip.wav" data-start="0" data-duration="3.4" data-track-index="3" data-volume="1"></audio>
+</div>
+<script src="assets/scene.js"></script>
+<script>
+// 3D: the whole place is built and lit by code in assets/scene.js; one frame = one call with the film time
+const hf=window.__hf=window.__hf||{}; hf.buildReady=hf.buildReady||{}; const cv=document.getElementById('world');
+hf.buildReady.world=Promise.resolve().then(function(){ Alhambra.init(cv); Alhambra.render(0); });
+let last=-1,calls=0,draws=0; // the renderer seeks the same moment more than once: draw it only the first time
+window.addEventListener('hf-seek',function(e){ const t=Math.max(0,Math.min(3.7,e.detail.time)); calls++; if(t===last) return; last=t; draws++; Alhambra.render(t); window.__n=calls+'/'+draws; if(draws%10===0) console.warn('seeks/draws '+window.__n); });
+const tl=gsap.timeline({paused:true});
+[[0,.1,1.22,[.15,.31,.87]],[1,1.22,3.4,[1.27,1.41,2.13,2.59]]].forEach(function(g){ const p='#cg'+g[0]+' p';
+  tl.fromTo(p,{opacity:0,y:16,filter:'blur(8px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.22,ease:'power3.out'},g[1]);
+  document.querySelectorAll('#cg'+g[0]+' .w').forEach(function(w,j){ tl.fromTo(w,{opacity:.3},{opacity:1,duration:.15,ease:'power2.out'},g[3][j]); });
+  if(g[0]===0) tl.fromTo(p,{opacity:1},{opacity:0,duration:.1,ease:'power2.in',immediateRender:false},g[2]-.1); });
+tl.fromTo('#t-in',{opacity:0},{opacity:1,duration:.2,ease:'none'},.33); tl.fromTo('#t-n',{clipPath:'inset(-10% -5% -10% 100%)'},{clipPath:'inset(-10% -5% -10% -5%)',duration:.6,ease:'power2.inOut'},.33);
+tl.to({},{duration:.01},3.39);
+window.__timelines=window.__timelines||{}; window.__timelines['main']=tl;
+</script>
+</body>
+</html>
