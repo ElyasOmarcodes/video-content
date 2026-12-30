@@ -28,6 +28,8 @@
 - `audio/script.json` متن له اعراب سره؛ `build_vo.py` د بیان غږ؛ `mix.py` د غږونو جوړښت او مکس؛ `words.json` د هرې کلمې وخت.
 - `data/` د سیمې اصلي لوړوالی او نقشې، ټکسچرونه؛ `blender/` د ۱۶ صحنو کوډ (`render.py -- SHOT a-b OUT pct spp`).
 - `video/post.py` له عکسونو څخه رنګ سم شوی کلیپ؛ `video/build.py` د HyperFrames کمپوزیشن (کپشنونه، شمېرې، بدلونونه).
+- `video/render_ranges.py` د HyperFrames رینډر په دقیقو برخو کې؛ برخې بیا بې له بیا‌کوډ کولو یو ځای کېږي.
+- `kaggle/` د Kaggle نوټ‌بوکونه: `blender_gpu.py` (Blender پر T4×2، له CPU څخه ۱۸ تر ۴۵ ځله چټک)، `handbrake.py` (کمپریس). `render_and_compress.py` پر Kaggle نه چلېږي: د HyperFrames په پیل کې Kaggle کار لغوه کوي، نو HyperFrames باید بل چېرې رینډر شي.
 - `video/index.html` → `hyperframes render`.
 
 ## حقایق او سرچینې
