@@ -26,7 +26,7 @@ groups = fixed; cap = []; js = []
 for k, g in enumerate(groups):
     s = max(.12, g[0]['s']-.1); nxt = groups[k+1][0]['s']-.1 if k+1 < len(groups) else 63.6; e = min(g[-1]['e']+.55, nxt)
     if 56.3 < e < 58.9: e = min(e, 56.6)
-    low = (' low' if 53.0 < s < 62.1 else '')+(' busy' if 35.0 < s < 40.9 or 53.0 < s < 62.1 else ''); ks = KEY.get(g[0]['id'], '').split()
+    low = ' low' if 53.0 < s < 62.1 else ''; ks = KEY.get(g[0]['id'], '').split()
     sp = ' '.join(f'<span class="w{" k" if w["w"] in ks else ""}" id="c{k}-{j}">{w["w"]}</span>' for j, w in enumerate(g))
     cap.append(f'<div class="cg{low}" id="cg{k}"><p>{sp}</p></div>'); js.append([k, round(s, 3), round(e, 3), [round(max(s, w['s']-.05), 3) for w in g]])
 CAP = f"""<template>
@@ -36,7 +36,6 @@ CAP = f"""<template>
 #root .cg{{position:absolute;left:90px;right:90px;top:292px;height:270px;display:flex;align-items:center;justify-content:center;direction:rtl;visibility:hidden}}
 #root .cg.low{{top:985px}}
 #root .cg p{{position:relative;margin:0;font-family:'Plex';font-weight:700;font-size:94px;line-height:1.42;text-align:center;color:#fff;text-wrap:balance}}
-#root .cg.busy::before{{content:'';position:absolute;left:-150px;right:-150px;top:-90px;bottom:-90px;background:radial-gradient(closest-side,rgba(5,8,16,.74),rgba(5,8,16,.5) 55%,rgba(5,8,16,0))}}
 #root .w{{display:inline-block;margin:0 .06em;opacity:.3;{SOFT}}}
 #root .w.k{{{GOLD};text-shadow:none;filter:drop-shadow(0 3px 9px rgba(4,6,12,.65))}}
 </style>
@@ -73,7 +72,7 @@ GFX = f"""<template>
 {FONT}
 #root{{position:absolute;inset:0;overflow:hidden;direction:rtl;font-family:'Plex';font-weight:700;color:#fff}}
 #root .g{{position:absolute;left:100px;right:100px;text-align:center}}
-#root .lowr{{top:1050px;height:430px}} #root .mid{{top:628px;height:330px}} #root .sky{{top:585px;height:470px}} #root .side{{top:985px;height:400px;left:370px;right:80px}} #root .end{{top:440px;height:860px}}
+#root .lowr{{top:1050px;height:430px}} #root .mid{{top:628px;height:330px}} #root .sky{{top:628px;height:470px}} #root .side{{top:985px;height:400px;left:370px;right:80px}} #root .end{{top:440px;height:860px}}
 #root .n{{font-size:262px;font-weight:700;line-height:1.1;{GOLD};filter:drop-shadow(0 4px 5px rgba(4,6,12,.45)) drop-shadow(0 12px 34px rgba(4,6,12,.6));font-variant-numeric:tabular-nums}}
 #root .side .n{{font-size:226px}} #root .mid .n{{font-size:216px}}
 #root .u{{display:flex;align-items:center;justify-content:center;gap:24px;font-size:64px;font-weight:600;line-height:1.4;color:#fff;{SOFT}}} #root .u::before,#root .u::after{{content:'';width:92px;height:4px;border-radius:2px;background:linear-gradient(90deg,#f8cd55,rgba(248,205,85,0))}} #root .u::before{{background:linear-gradient(270deg,#f8cd55,rgba(248,205,85,0))}} #root .u::before,#root .u::after{{transform:scaleX(-1)}}
@@ -116,7 +115,11 @@ GFX = f"""<template>
 </template>"""
 open(H+'/compositions/graphics.html', 'w').write(GFX)
 # ---------------------------------------------------------------- root
-vids = '\n'.join(f'  <div class="shot" id="w-{n}" style="z-index:{10+i}"><video class="clip" id="v-{n}" src="assets/shots/{n}.mp4" data-start="{s}" data-duration="{round(min(c/30, D-s), 3)}" data-track-index="{i%2}" muted playsinline></video></div>' for i, (n, s, c) in enumerate(SHOTS))
+SHADE = {'s10': '<div class="fx clip" @T style="background:linear-gradient(180deg,rgba(9,6,4,.7) 0%,rgba(9,6,4,.62) 27%,rgba(9,6,4,0) 43%)"></div>', 's14': '<div class="fx clip" @T style="background:linear-gradient(180deg,rgba(9,6,4,0) 42%,rgba(9,6,4,.66) 53%,rgba(9,6,4,.66) 64%,rgba(9,6,4,0) 75%)"></div>', 's09': '<div class="fx clip" @T style="background:linear-gradient(180deg,rgba(9,6,4,.42) 0%,rgba(9,6,4,.42) 40%,rgba(9,6,4,0) 54%)"></div>'}   # calm the busy ornament behind the captions
+def shot(i, n, s, c):
+    d = round(min(c/30, D-s), 3); sh = SHADE.get(n, '').replace('@T', f'id="shade-{n}" data-start="{s}" data-duration="{d}" data-track-index="5"')
+    return f'  <div class="shot" id="w-{n}" style="z-index:{10+i}"><video class="clip" id="v-{n}" src="assets/shots/{n}.mp4" data-start="{s}" data-duration="{d}" data-track-index="{i%2}" muted playsinline></video>{sh}</div>'
+vids = '\n'.join(shot(i, *x) for i, x in enumerate(SHOTS))
 IDX = f"""<!doctype html>
 <html lang="ps">
 <head>
