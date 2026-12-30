@@ -30,7 +30,7 @@
 - `video/post.py` له عکسونو څخه رنګ سم شوی کلیپ؛ `video/build.py` د HyperFrames کمپوزیشن (کپشنونه، شمېرې، بدلونونه).
 - `video/render_ranges.py` د HyperFrames رینډر په دقیقو برخو کې؛ برخې بیا بې له بیا‌کوډ کولو یو ځای کېږي.
 - `kaggle/` د Kaggle نوټ‌بوکونه: `blender_gpu.py` (Blender پر T4×2، له CPU څخه ۱۸ تر ۴۵ ځله چټک)، `handbrake.py` (کمپریس). `render_and_compress.py` پر Kaggle نه چلېږي: د HyperFrames په پیل کې Kaggle کار لغوه کوي، نو HyperFrames باید بل چېرې رینډر شي.
-- `video/index.html` → `hyperframes render`.
+- `video/index.html` → `hyperframes render`؛ وروستۍ ویډیو: `output/alhambra_final.mp4` (HandBrake x264 RF 23، له ۴۲۵ MB څخه ۶۹ MB ته).
 
 ## حقایق او سرچینې
 
