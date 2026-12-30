@@ -19,7 +19,8 @@ def between(a, b, t):
     A, B = load(a), load(b); sz = (A.shape[1]//2, A.shape[0]//2); ga, gb = (cv2.resize(cv2.cvtColor(q, 6), sz, interpolation=cv2.INTER_AREA) for q in (A, B)); f, g = (cv2.resize(dis.calc(*q, None), (A.shape[1], A.shape[0]))*2 for q in ((ga, gb), (gb, ga)))
     fm, gm = warp(f, -t*f), warp(g, -(1-t)*g)                               # flow splatted roughly to time t
     a1, b1 = warp(A, -t*fm).astype('f4'), warp(B, -(1-t)*gm).astype('f4')
-    ea, eb = np.abs(fm+warp(g, f*(1-t))).sum(2), np.abs(gm+warp(f, g*t)).sum(2); wa, wb = (1-t)*np.exp(-ea*.6)+1e-3, t*np.exp(-eb*.6)+1e-3; w = cv2.GaussianBlur(wa/(wa+wb), (0, 0), 1.5)[..., None]
+    h, w = f.shape[:2]; gx, gy = np.meshgrid(np.arange(w, dtype='f4'), np.arange(h, dtype='f4')); inside = lambda d: cv2.GaussianBlur(((gx+d[..., 0] >= 1) & (gx+d[..., 0] <= w-2) & (gy+d[..., 1] >= 1) & (gy+d[..., 1] <= h-2)).astype('f4'), (0, 0), 2)**4
+    ea, eb = np.abs(fm+warp(g, f*(1-t))).sum(2), np.abs(gm+warp(f, g*t)).sum(2); wa, wb = (1-t)*np.exp(-ea*.6)+1e-3, t*np.exp(-eb*.6)+1e-3; wa, wb = wa*inside(-t*fm)+1e-6, wb*inside(-(1-t)*gm)+1e-6; w = cv2.GaussianBlur(wa/(wa+wb), (0, 0), 1.5)[..., None]     # what leaves the frame comes only from the other side
     return np.clip(a1*w+b1*(1-w), 0, 255).astype('u1')
 def frame(i):
     i = min(i, last)
@@ -37,6 +38,6 @@ if __name__ == '__main__':
     if len(sys.argv) > 5:     # stills for checking: post.py SHOT SRC DST COUNT f1,f2
         for i in map(int, sys.argv[5].split(',')): cv2.imwrite(f'{dst}/{shot}_g{i:04d}.jpg', grade(frame(i), i))
         sys.exit()
-    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{w0}x{h0}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-g', '15', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', FINISH, '-movflags', '+faststart', f'{dst}/{shot}.mp4'], stdin=subprocess.PIPE)
+    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{w0}x{h0}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-g', '15', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', FINISH, '-movflags', '+faststart', f'{dst}/{shot}.part.mp4'], stdin=subprocess.PIPE)
     for i in range(N): p.stdin.write(grade(frame(i), i).tobytes())
-    p.stdin.close(); p.wait(); print(shot, N, 'frames', os.path.getsize(f'{dst}/{shot}.mp4')//1024, 'KB')
+    p.stdin.close(); p.wait(); os.replace(f'{dst}/{shot}.part.mp4', f'{dst}/{shot}.mp4'); print(shot, N, 'frames', os.path.getsize(f'{dst}/{shot}.mp4')//1024, 'KB')
