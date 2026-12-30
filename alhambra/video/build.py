@@ -26,7 +26,7 @@ groups = fixed; cap = []; js = []
 for k, g in enumerate(groups):
     s = max(.12, g[0]['s']-.1); nxt = groups[k+1][0]['s']-.1 if k+1 < len(groups) else 63.6; e = min(g[-1]['e']+.55, nxt)
     if 56.3 < e < 58.9: e = min(e, 56.6)
-    low = ' low' if 53.0 < s < 62.1 else ''; ks = KEY.get(g[0]['id'], '').split()
+    low = ''; ks = KEY.get(g[0]['id'], '').split()
     sp = ' '.join(f'<span class="w{" k" if w["w"] in ks else ""}" id="c{k}-{j}">{w["w"]}</span>' for j, w in enumerate(g))
     cap.append(f'<div class="cg{low}" id="cg{k}"><p>{sp}</p></div>'); js.append([k, round(s, 3), round(e, 3), [round(max(s, w['s']-.05), 3) for w in g]])
 CAP = f"""<template>
@@ -115,7 +115,7 @@ GFX = f"""<template>
 </template>"""
 open(H+'/compositions/graphics.html', 'w').write(GFX)
 # ---------------------------------------------------------------- root
-SHADE = {'s10': '<div class="fx clip" @T style="background:linear-gradient(180deg,rgba(9,6,4,.7) 0%,rgba(9,6,4,.62) 27%,rgba(9,6,4,0) 43%)"></div>', 's14': '<div class="fx clip" @T style="background:linear-gradient(180deg,rgba(9,6,4,0) 42%,rgba(9,6,4,.66) 53%,rgba(9,6,4,.66) 64%,rgba(9,6,4,0) 75%)"></div>', 's09': '<div class="fx clip" @T style="background:linear-gradient(180deg,rgba(9,6,4,.42) 0%,rgba(9,6,4,.42) 40%,rgba(9,6,4,0) 54%)"></div>'}   # calm the busy ornament behind the captions
+SHADE = {'s10': '<div class="fx clip" @T style="background:linear-gradient(180deg,rgba(9,6,4,.7) 0%,rgba(9,6,4,.62) 27%,rgba(9,6,4,0) 43%)"></div>', 's14': '<div class="fx clip" @T style="background:linear-gradient(180deg,rgba(9,6,4,.78) 0%,rgba(9,6,4,.72) 22%,rgba(9,6,4,0) 33%)"></div>', 's09': '<div class="fx clip" @T style="background:linear-gradient(180deg,rgba(9,6,4,.42) 0%,rgba(9,6,4,.42) 40%,rgba(9,6,4,0) 54%)"></div>'}   # calm the busy ornament behind the captions
 def shot(i, n, s, c):
     d = round(min(c/30, D-s), 3); sh = SHADE.get(n, '').replace('@T', f'id="shade-{n}" data-start="{s}" data-duration="{d}" data-track-index="5"')
     return f'  <div class="shot" id="w-{n}" style="z-index:{10+i}"><video class="clip" id="v-{n}" src="assets/shots/{n}.mp4" data-start="{s}" data-duration="{d}" data-track-index="{i%2}" muted playsinline></video>{sh}</div>'
