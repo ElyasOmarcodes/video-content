@@ -28,6 +28,6 @@ while j: g.append((pv[j],j)); j=pv[j]
 g.reverse(); ts=lambda x:(lambda ms:f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}')(round(x*1000)); o=[]
 for n,(i,j) in enumerate(g):
     a=max(0,W[i][1]-.06); nx=W[g[n+1][0]][1]-.06 if n+1<len(g) else 189.9; b=min(nx,W[j-1][2]+.6); b=nx if nx-b<.12 else b
-    o.append((a,b,' '.join(W[k][0] for k in range(i,j)).replace('ادارې(','ادارې (')))
+    o.append((a,b,'\u200f'+' '.join(W[k][0] for k in range(i,j)).replace('ادارې(','ادارې (')+'\u200f'))
 open('/home/user/video-content/hindukush/captions.srt','w').write('\n'.join(f'{k+1}\n{ts(a)} --> {ts(b)}\n{t}\n' for k,(a,b,t) in enumerate(o)))
 print(len(o),max(len(t) for *_,t in o),round(min(b-a for a,b,_ in o),2)); print(' | '.join(t for *_,t in o))
