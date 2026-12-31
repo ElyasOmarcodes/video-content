@@ -1,0 +1,1 @@
+The full skill also has `profile/` (name, logo, font, voice), `learned/` (the user's corrections) and `example/` (film code and text). They are private or live in `../../turbine`, so they are not in this public repository.
