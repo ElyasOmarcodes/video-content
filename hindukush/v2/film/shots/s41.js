@@ -1,0 +1,5 @@
+// د څراغ له هرې رپېدنې وروسته په لیکه کې یو ځای تش وي
+import {yard} from '../sets/yard.js';
+export default async function(c){const {K,view,film,rig,scene:s,T}=c,{seg,mix,V,mesh,std}=K,Y=await yard(c,{tod:'night',wz:-5,to:[0,1,-1.5],fpw:10}),key=rig.key({pos:[2.2,5.6,4.6],to:[0,.6,-1.8],color:0xffe2b0,power:330,r:.12,spot:.34,pen:.55,near:1,far:14,map:2048,bias:-.0004,nb:.012}),A=[];for(const n of['fighter','civ3','masked','fighter2'])A.push(await c.actor(n));const gone=[[1,158.55],[3,159.0],[0,159.45]];Y.sun.l.intensity=700;
+  return{aperture:.015,fade:()=>1,draw(t,u){let k=1;for(const[,q]of gone){const d=t-q;if(d>-.10&&d<.12)k=0;else if(d>=.12&&d<.26)k=.55;}key.l.intensity=330*k*(1+.04*Math.sin(t*31));A.forEach((a,i)=>{const g=gone.find(q=>q[0]===i);a.root.visible=!(g&&t>g[1]);K.at(a,-1.2+i*.80,0,-1.7,0);K.rest(a);K.stance(a,t,{s:i*2});let y=0;for(const[j,q]of gone)if(t>q+.2)y=K.cl((j-i)*.5,-.55,.55)*seg(t,q+.15,q+.38);K.look(a,.04,y);K.blink(a,t,i);a.face('browUp',Math.abs(y));});
+    view([mix(.25,.0,u),mix(1.5,1.45,u),mix(3.6,2.9,u)],[0,1.12,-1.7],mix(48,48,u));film.f0=mix(5.3,4.6,u);}};}

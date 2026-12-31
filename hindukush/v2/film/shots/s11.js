@@ -1,0 +1,8 @@
+// پلټونکی د لوپې لاندې پاڼې لولي؛ دوسیې یوه پر بله راځي
+import {office,file,desk} from '../sets/office.js';
+export default async function(c){const {K,T,scene:s,view,film,actor}=c,{V,seg,mix,prop,box,std,sheet,group}=K,O=await office(c),A=await actor('soldier2'),f=await file(K,s,T);A.mesh.cap.visible=false;f.position.set(0,O.top,.10);const g=await prop(s,'magnifying_glass_01',0,0,0),pl=['فساد','ظلمونه','شکایتونه','فساد'].map((t,i)=>{const q=group(s);box(q,std({color:[0xa98350,0x8c6a42,0xb08d5c,0x9a7544][i],roughness:.9}),0,.011,0,.25,.022,.33);const m=box(q,std({map:sheet(t,{lines:9}),roughness:.9}),0,.0232,0,.20,.0015,.28);return q;}),T0=[35.35,36.95,38.35,39.7];
+  return{aperture:.010,draw(t,u){O.flag.wave(t);pl.forEach((q,i)=>{const e=K.cl((t-T0[i])/.34),x=.33;q.visible=t>T0[i];q.position.set(x+.02*Math.sin(i*4),O.top+.0235*i+.34*(1-e*e),.13+.02*Math.cos(i*3));q.rotation.set(.25*(1-e),.16*Math.sin(i*2.7),.12*(1-e));});
+    const a=t*1.05,mx=.035*Math.sin(a),mz=.10+.07*Math.sin(a*.62),y=O.top+.075;g.position.set(mx-.10,y,mz-.115);g.rotation.set(Math.PI/2-.12,0,-.86);
+    K.at(A,0,0,-.64);const n=seg(t,36.8,37.6);K.sit(A,{seat:.50,lean:.26+.012*Math.sin(t*1.7),feet:.42});K.look(A,.34+.05*Math.sin(a*.62),-.05+.10*Math.sin(a));K.blink(A,t,2);A.face('browDown',.6);A.face('squint',.4);
+    K.hand(A,'Right',V(mx-.132,y+.034,mz-.168),{pole:V(-.8,.8,-.7),grip:1.15});K.palm(A,'Right',V(.62,-.25,.72),V(.35,-.9,-.1),.95);K.hand(A,'Left',V(.155,O.top+.03,.02+.02*Math.sin(t)),{pole:V(.8,.8,-.7),grip:.22});K.palm(A,'Left',V(-.45,-.1,.85),V(0,-1,0),.95);
+    const e=K.sm(u);view([mix(.55,-.18,e),mix(1.50,1.30,e),mix(1.35,.85,e)],[mix(.02,.0,e),mix(1.04,1.0,e),mix(-.25,-.18,e)],mix(44,44,e));film.f0=mix(1.75,1.12,e);}};}

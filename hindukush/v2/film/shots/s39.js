@@ -1,0 +1,5 @@
+// دانې یوه په بله پسې غورځېږي
+import {chess} from '../sets/chess.js';
+export default async function(c){const {K,view,film}=c,{seg,mix,V}=K,C=await chess(c,{player:false}),N=11,L=[...Array(N)].map((_,i)=>C.piece(i%5===0?'bishop':'pawn','white')),P=i=>[-.1+i*.72,4.3+.95*Math.sin(i*.62)],Q=[...Array(N)].map((_,i)=>{const a=P(i),b=P(i+1);return[a,Math.atan2(b[0]-a[0],b[1]-a[1])];}),B=[['king','black',2.2,1.2],['rook','black',5.2,1.6]].map(a=>[C.piece(a[0],a[1]),a]);
+  return{aperture:.03,draw(t,u){for(const[p,a]of B)C.put(p,a[2],a[3]);const st=i=>147.95+i*.36;Q.forEach(([q,d],i)=>{const x=t-st(i);let a=x<0?0:Math.min(i<N-1?1.12:Math.PI/2,Math.PI/2*Math.pow(x/.62,2.0));if(x>.6)a-=.05*Math.exp(-(x-.6)*6)*Math.abs(Math.sin((x-.6)*14));C.put(L[i],q[0],q[1],{tip:a,dir:d});});
+    const f=Math.min(N-1,Math.max(0,(t-148.0)/.36)),q=P(f),s=C.sq(q[0],q[1]),e=K.sm(u);view([mix(-3.6,2.0,e),mix(1.35,1.25,e),mix(5.2,5.0,e)],[mix(-2.9,2.9,e),.55,mix(1.0,1.0,e)],44);film.f0=Math.hypot(s.x-mix(-3.6,2,e),s.z-5.1,.8);}};}

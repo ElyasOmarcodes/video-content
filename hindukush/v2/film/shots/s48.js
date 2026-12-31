@@ -1,0 +1,9 @@
+// تورې دانې پرې راټولېږي؛ دوی شاته کېږي
+import {chess} from '../sets/chess.js';
+export default async function(c){const {K,view,film}=c,{seg,mix,V}=K,C=await chess(c),A=[await c.actor('fighter'),await c.actor('civ3'),await c.actor('fighter2')],AP=[[2.7,3.6,.35,.35,.45],[4.3,3.7,-.35,-.35,.45],[3.5,4.9,0.05,0,-.15]],B=[['rook',.5,2.9,1.45,.5],['queen',.4,4.9,1.5,-.1],['rook',6.5,2.9,-1.45,.5],['bishop',6.6,4.9,-1.5,-.1],['king',3.5,1.0,0,1.5]].map(a=>[C.piece(a[0],'black'),a]);
+  return{aperture:.03,draw(t,u){const ph=[179.5,180.9,182.2],st=i=>ph.reduce((s,p)=>s+seg(t,p+i*.07,p+.55+i*.07)/3,0);B.forEach(([p,a],i)=>{const k=st(i);C.put(p,a[1]+a[3]*k,a[2]+a[4]*k,{lift:.10*Math.sin(Math.PI*((k*3)%1))});});
+    A.forEach((a,i)=>{const k=ph.reduce((s,p)=>s+seg(t,p+.12+i*.06,p+.7+i*.06)/3,0),q=C.sq(AP[i][0]+AP[i][3]*k,AP[i][1]+AP[i][4]*k);K.at(a,q.x,q.y,q.z,AP[i][2]-.2);K.rest(a);const mv=Math.sin(Math.PI*((k*3)%1));K.stance(a,t,{s:i,wide:.14});K.legTo(a,i%2?'Left':'Right',K.W(a,(i%2?1:-1)*.15,.08+.09*mv,-.05-.10*mv));K.turn(a,'Spine',-.05*k-.05*mv);const h=k*.9;
+      for(const[S,s]of[['Left',1],['Right',-1]]){K.hand(a,S,K.W(a,s*mix(.32,.27,h),mix(.84,1.24,h),mix(.10,.40,h)),{pole:K.W(a,s*.8,.95,-.3),grip:mix(.4,.12,h)});K.palm(a,S,K.W(a,s*.05,mix(-1,.8,h),mix(.1,.45,h)).sub(K.W(a,0,0,0)),K.W(a,mix(-s,0,h),0,mix(.1,1,h)).sub(K.W(a,0,0,0)),.9);}
+      K.look(a,.04,(i-1)*.25+.35*Math.sin(t*1.6+i*2)*(1-.5*k),0,0,.1);K.blink(a,t,i);a.face('browUp',.6*k);a.face('browSad',.5*k);a.face('open',.25*k);});
+    C.player(t,[mix(-3.0,-1.7,u),mix(3.6,2.9,u),mix(-2.2,-1.0,u)],[mix(3.0,1.7,u),mix(3.6,2.9,u),mix(-2.2,-1.0,u)],{grip:.3,gl:.3,lean:.08+.06*u,rf:[.35,-.5,.8],rn:[.1,-.85,-.5]});
+    const e=K.sm(u);view([mix(-1.6,.5,e),mix(3.7,2.3,e),mix(8.8,7.0,e)],[mix(0,0,e),mix(1.25,1.5,e),mix(.3,.6,e)],mix(48,46,e));film.f0=mix(8.4,6.1,e);}};}

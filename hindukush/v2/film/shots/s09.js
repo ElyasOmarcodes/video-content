@@ -1,0 +1,6 @@
+// پلټونکی د څېړنې پر تخته کارتونه د انځور سره نښلوي
+import {office,board} from '../sets/office.js';
+export default async function(c){const {K,T,scene:s,view,film,actor,rig}=c,{V,seg,mix}=K,O=await office(c),B=await board(K,s,T,[['؟',-.33,.52,.04],['؟',.33,.54,-.05],['؟',-.33,-.50,-.03],['؟',.31,-.46,.04]]),A=await actor('soldier2');A.mesh.cap.visible=false;O.flag.visible=false;rig.key({pos:[.3,3.0,-.2],to:[0,1.7,-2.2],color:0xffd7a0,power:20,r:.12,spot:.62,pen:.8,near:.3,far:6,map:1024});
+  return{aperture:.012,draw(t,u){O.flag.wave(t);B.cards.forEach((q,i)=>{if(i<3)q.set(seg(t,26.6+i*.55,27.3+i*.55));});const e=seg(t,27.7,28.6),q=B.cards[3],g=V(.53,1.32,-2.14);q.set(seg(t,28.75,29.5));q.position.set(mix(.66,.31,e),mix(-.66,-.46,e),mix(.42,.012,e));q.rotation.y=-.5*(1-e);q.pin.visible=e>.98;
+    K.at(A,.72,0,-1.56,Math.PI+.42);K.rest(A);K.stance(A,t);const p=q.getWorldPosition(V());K.hand(A,'Left',V(p.x+.17,p.y-.05,p.z+.05),{pole:V(1.6,.9,-1.3),grip:.3});K.palm(A,'Left',V(-.55,.35,-.75),V(-.3,0,-1),.9);K.hand(A,'Right',V(.98,.85,-1.44),{grip:.4});K.look(A,mix(.14,.02,e),.18-.30*seg(t,28.8,29.4));K.blink(A,t,1);
+    view([mix(-.85,-.45,u),mix(1.78,1.66,u),mix(1.35,.75,u)],[mix(.16,.22,u),mix(1.68,1.58,u),-2.1],mix(48,46,u));film.f0=mix(3.55,2.85,u);}};}

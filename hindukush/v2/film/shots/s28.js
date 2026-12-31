@@ -1,0 +1,7 @@
+// له یوه مرکزه سور تارونه نورو ټکو ته غځېږي؛ لاس پایونه تاووي
+import {warmap} from '../sets/map.js';
+export default async function(c){const {K,view,film,scene:s,T}=c,{seg,mix,V,mesh}=K,M=await warmap(c),hb=M.p(...M.city.isb),L=['psh','kbl','qta','kdh','kho','khi','jal'].map(k=>M.p(...M.city[k])),P=M.pin(0x15171c,.8,.12),pins=L.map(()=>M.pin(0xc2141e,.5,.07)),thr=K.std({color:0xb01018,roughness:.6});P.position.copy(hb).y-=.05;const tb=L.map(()=>mesh(s,new T.BufferGeometry(),thr));
+  const A=await c.actor('agent');A.root.scale.setScalar(6);
+  return{aperture:.03,draw(t,u){L.forEach((p,i)=>{const T0=103.45+i*.24,k=seg(t,T0,T0+.5);tb[i].geometry.dispose();tb[i].visible=k>.02;if(k>.02)tb[i].geometry=M.thread(hb.clone().add(V(0,.62,0)),p.clone().add(V(0,.36,0)),k,.30);const q=seg(t,T0+.32,T0+.52);pins[i].visible=q>0;pins[i].position.set(p.x,p.y-.05+1.0*(1-q),p.z);});
+    K.at(A,hb.x-1.5,-5.7,-M.D/2-.75,0);K.rest(A);K.stance(A,t);K.turn(A,'Spine',.52);K.turn(A,'Spine1',.36);K.look(A,.35,.1);const w=.10*Math.sin(t*5);K.hand(A,'Right',V(hb.x-.28,hb.y+1.42,hb.z-.42),{pole:V(hb.x-4,3,-6),grip:.6});K.palm(A,'Right',V(.5+w,-.72,.5),V(.35,-.4,-.8),.95);K.hand(A,'Left',V(hb.x+1.5,.5,-M.D/2-.1),{pole:V(hb.x+5,3,-6),grip:.25});K.palm(A,'Left',V(-.2,-.1,.95),V(0,-1,0),.95);
+    const e=K.sm(u);view([mix(hb.x,1.15,e),mix(3.2,4.9,e),mix(3.0,4.6,e)],[mix(hb.x-.2,.80,e),mix(.9,.7,e),mix(hb.z,-1.1,e)],mix(44,48,e));film.f0=mix(5.3,7.2,e);}};}

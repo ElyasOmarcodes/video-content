@@ -1,0 +1,13 @@
+// د پوستې پیره‌دار د جالۍ مخې ته ګرځي؛ شاته یې ډله تر څار لاندې ده
+import {yard} from '../sets/yard.js';
+export default async function(c){const {K,view,film,scene:s,T}=c,{seg,mix,V,prop,cyl,std,box,group}=K,Y=await yard(c,{tod:'dusk',wz:-9,to:[0,.9,-1],fpw:360,mx:-10}),A=[];for(const n of['fighter','civ3','fighter2','masked'])A.push(await c.actor(n));const G=await c.actor('soldier'),G2=await c.actor('soldier2'),r=[K.rifle(s),K.rifle(s)];
+  // chain-link fence in front of the group
+  const m=std({color:0x9aa0a4,metalness:.8,roughness:.4}),fz=-1.6;for(let i=-4;i<=4;i++)cyl(s,m,i*1.5+.75,1.35,fz,.03,2.7);for(const y of[.08,2.62]){const b=cyl(s,m,0,y,fz,.018,13.5);b.rotation.z=Math.PI/2;}const q=[];for(let i=-68;i<=68;i++)for(const d of[1,-1]){const x=i*.10,a=V(x-d*1.27,.08,fz),b=V(x+d*1.27,2.62,fz);q.push(a,b);}
+  const w=new T.InstancedMesh(new T.CylinderGeometry(.0032,.0032,1,5),m,q.length/2),o=new T.Object3D();for(let i=0;i<q.length;i+=2){const a=q[i],b=q[i+1],d=b.clone().sub(a);o.position.copy(a).addScaledVector(d,.5);o.scale.set(1,d.length(),1);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());o.updateMatrix();w.setMatrixAt(i/2,o.matrix);}w.castShadow=true;w.receiveShadow=true;w.frustumCulled=false;s.add(w);
+  for(const[x,z,y]of[[-1.9,.35,.1],[1.95,.2,-.1]])await prop(s,'concrete_road_barrier',x,0,z,y);const SL=await prop(s,'portable_searchlight',1.55,.92,.2,2.6,1.6);
+  return{aperture:.012,draw(t,u){A.forEach((a,i)=>{K.at(a,-1.05+i*.72,0,-2.55-.45*(i%2),.10*(1.5-i));K.rest(a);K.stance(a,t,{s:i*2,arms:['down','fold','down','down'][i]});const x=1.6-.62*(t-152.95);K.look(a,.10,K.cl((x-a.root.position.x)*.35,-.6,.6));K.blink(a,t,i);if(i===1){const g=seg(t,154,155);}});
+    // one of them takes hold of the mesh
+    {const a=A[2],g=seg(t,154.2,155.0);K.at(a,.40,0,mix(-2.55,-1.98,g),0);K.rest(a);if(g>0&&g<1)K.walk(a,t,{v:.6,stride:.4});else K.stance(a,t,{s:4});if(g>.5)for(const[S,k]of[['Left',1],['Right',-1]]){const h=seg(t,154.8,155.4);K.hand(a,S,V(.40+k*mix(.3,.20,h),mix(.85,1.42,h),mix(-1.9,fz-.05,h)),{pole:K.W(a,k*.8,.9,-.4),grip:mix(.3,.85,h)});K.palm(a,S,K.W(a,0,mix(-1,.9,h),.25).sub(K.W(a,0,0,0)),K.W(a,0,0,1).sub(K.W(a,0,0,0)),h);}K.look(a,.05,-.2);K.blink(a,t,3);}
+    const x=1.35-.62*(t-152.95);K.at(G,x,0,-.55,-Math.PI/2);K.rest(G);K.walk(G,t,{v:.62,stride:.48,arms:0});K.carry(G,r[0]);K.look(G,.02,-.45*seg(t,154.3,155.2));K.blink(G,t,1);
+    K.at(G2,1.35,0,-.85,-.25);K.rest(G2);K.stance(G2,t,{s:5});K.carry(G2,r[1]);K.look(G2,.03,-.35);K.blink(G2,t,2);
+    const e=K.sm(u);view([mix(.95,-.35,e),mix(1.7,1.45,e),mix(4.2,3.5,e)],[mix(.05,-.02,e),mix(1.35,1.32,e),-1.5],mix(46,46,e));film.f0=mix(4.9,4.4,e);}};}

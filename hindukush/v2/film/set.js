@@ -1,0 +1,70 @@
+// shared building blocks of every set: PBR surfaces, Poly Haven props, the logo in 3D, seated and standing acting
+import {T,tex,model,skClone} from './core.js';import {aim,reach,twist,curl} from './people.js';
+export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),PI=Math.PI,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=x=>{x=cl(x);return x*x*(3-2*x);},mix=(a,b,k)=>a+(b-a)*k;
+export const seg=(t,a,b)=>sm((t-a)/(b-a)),pul=(t,c,w)=>Math.max(0,1-Math.abs(t-c)/w),bump=(t,a,b,c,d)=>seg(t,a,b)*(1-seg(t,c,d));
+export const wob=(t,s=0)=>Math.sin(t*1.7+s*2.1)*.5+Math.sin(t*2.9+s*5.3)*.3+Math.sin(t*4.7+s*1.3)*.2;
+export function rng(s=1){return()=>{s=(s*16807)%2147483647;return s/2147483647;};}
+export const std=o=>new T.MeshStandardMaterial(o),phys=o=>new T.MeshPhysicalMaterial(o);
+export const mesh=(p,g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p&&p.add(o);return o;};
+export const box=(p,m,x,y,z,w,h,d)=>mesh(p,new T.BoxGeometry(w,h,d),m,x,y,z),cyl=(p,m,x,y,z,r,h,r2=r,n=24)=>mesh(p,new T.CylinderGeometry(r2,r,h,n),m,x,y,z);
+export const group=(p,x=0,y=0,z=0,ry=0)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;p&&p.add(g);return g;};
+// wall/floor surface with real-world texture size (metres per tile)
+const tc={};const t1=async(u,s)=>(tc[u+s]??=tex(u,{srgb:s}));
+export async function pbr(n,o={}){const f='ph/t/'+n;const[c,nn,a]=await Promise.all([t1(f+'_c.jpg',true),t1(f+'_n.jpg',false),t1(f+'_a.jpg',false).catch(()=>null)]);return std({map:c,normalMap:nn,aoMap:a,roughnessMap:a,roughness:1,...o});}
+export function plane(p,m,w,h,tile=2,{off=[0,0],seg:sg=1}={}){const g=new T.PlaneGeometry(w,h,sg,sg),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/tile+off[0],-u.getY(i)*h/tile+off[1]);g.setAttribute('uv1',u);return mesh(p,g,m);}
+export function tbox(p,m,x,y,z,w,h,d,tile=2){const g=new T.BoxGeometry(w,h,d),u=g.attributes.uv,n=g.attributes.normal,q=g.attributes.position;for(let i=0;i<u.count;i++){const X=q.getX(i)+x,Y=q.getY(i)+y,Z=q.getZ(i)+z,a=Math.abs(n.getX(i))>.5?[Z,Y]:Math.abs(n.getY(i))>.5?[X,Z]:[X,Y];u.setXY(i,a[0]/tile,-a[1]/tile);}return mesh(p,g,m,x,y,z);}
+const mc={};export async function prop(p,n,x=0,y=0,z=0,ry=0,s=1){const g=await(mc[n]??=model(`ph/${n}/${n}.gltf`)),o=g.scene.clone(true);o.traverse(q=>{if(q.isMesh){q.castShadow=q.receiveShadow=true;for(const k of['map','normalMap','roughnessMap'])if(q.material[k])q.material[k].anisotropy=8;}});o.position.set(x,y,z);o.rotation.y=ry;o.scale.setScalar(s);p&&p.add(o);return o;}
+export const canvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;};
+// ---- the channel's logo as bolted metal letters; `worn` breaks it a little
+const LG=await(await fetch('ch/logo.json')).json(),PW=await tex('ch/paint_white.jpg',{srgb:true}),PO=await tex('ch/paint_orange.jpg',{srgb:true}),PN=await t1('ph/t/green_metal_rust_n.jpg',false);
+export function logo(p,{w=2,depth=.05,worn=true,clean=null}={}){
+  const s=w/6.27,g=group(p),R=rng(5),mk=m=>std({map:m,normalMap:PN,roughness:.8,metalness:.05,normalScale:new T.Vector2(.8,.8)}),W=clean?clean[0]:mk(PW),O=clean?clean[1]:mk(PO),bolt=std({color:0x6b5a4c,roughness:.5,metalness:.8}),parts=[];
+  LG.forEach((q,i)=>{let P=q.o.map(a=>[a[0]*s,a[1]*s]);const c=[0,1].map(k=>(Math.min(...P.map(a=>a[k]))+Math.max(...P.map(a=>a[k])))/2);
+    if(worn&&BITE[i])for(const[bx,by,br]of BITE[i]){const B=[bx*s,by*s],r=br*s;P=P.flatMap((a,j)=>{const b=P[(j+1)%P.length],out=[],n=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/(.05*s)));for(let k=0;k<n;k++)out.push([mix(a[0],b[0],k/n),mix(a[1],b[1],k/n)]);return out;}).map(a=>{const d=Math.hypot(a[0]-B[0],a[1]-B[1]);if(d>=r)return a;const e=Math.atan2(a[1]-c[1],a[0]-c[0]),k=(r-d)*(.75+.5*R());return[a[0]-Math.cos(e)*k,a[1]-Math.sin(e)*k];});}
+    const sh=new T.Shape(P.map(a=>new T.Vector2(a[0]-c[0],a[1]-c[1]))),G=new T.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelThickness:.012,bevelSize:.009,bevelOffset:-.009,bevelSegments:3,curveSegments:4}),u=G.attributes.uv,ps=G.attributes.position;for(let k=0;k<u.count;k++)u.setXY(k,(ps.getX(k)+c[0])*.9+i*.13,(ps.getY(k)+c[1]+ps.getZ(k))*.9);
+    const o=mesh(g,G,q.c[2]<100?O:W,c[0],c[1],.03);o.name='L'+i;parts.push(o);
+    if(worn){const[a,x,y,v]=LOOSE[i]||[(R()-.5)*.02,0,0,1];o.rotation.z=a;o.position.x+=x*s;o.position.y+=y*s;o.rotation.x=a?.02:0;o.visible=v!==0;
+      if(v===0){const st=mesh(g,new T.ShapeGeometry(sh),std({color:0xa8a290,roughness:1,transparent:true,opacity:.55,polygonOffset:true,polygonOffsetFactor:-2}),c[0],c[1],.004);st.castShadow=false;for(const k of[-1,1]){const b=cyl(g,bolt,c[0]+k*.03,c[1]+.01*k,.012,.006,.03);b.rotation.x=PI/2;}}}});
+  g.parts=parts;return g;}
+const BITE={0:[[-1.55,-.62,.14],[-.31,.34,.17]],1:[[1.64,.49,.16]],4:[[2.98,.25,.13]],8:[[.19,1.22,.24]],3:[[.55,-.2,.10]]},LOOSE={7:[0,0,0,0],5:[.35,-.02,-.10,1],8:[-.13,.05,-.05,1],1:[-.018,0,-.01,1],4:[.03,0,0,1]};
+// stains, cracks and rust runs behind it
+export function wear(p,w,h,seed=3){const R=rng(seed);const t=canvas(1600,Math.round(1600*h/w),(x,W,H)=>{const S=W/w;
+  for(const q of LG){const y1=Math.max(...q.o.map(a=>-a[1])),xs=q.o.filter(a=>-a[1]>y1-.12);for(let i=0;i<3;i++){const a=xs[Math.floor(R()*xs.length)],k=LS(w),X=W/2+a[0]*k*S,Y=H/2-a[1]*k*S,L=(.15+.4*R())*S,g=x.createLinearGradient(0,Y,0,Y+L);g.addColorStop(0,'rgba(74,38,16,.55)');g.addColorStop(1,'rgba(74,38,16,0)');x.fillStyle=g;x.fillRect(X,Y,(.006+.014*R())*S,L);}}
+  x.lineJoin='round';const crack=(X,Y,a,L,wd,dp)=>{x.beginPath();x.moveTo(X,Y);const pts=[];for(let i=0;i<L;i++){a+=(R()-.5)*.95;X+=Math.cos(a)*15;Y+=Math.sin(a)*15;x.lineTo(X,Y);pts.push([X,Y,a]);}x.strokeStyle='rgba(16,13,11,.85)';x.lineWidth=wd;x.stroke();if(dp)for(const[u,v,b]of pts)if(R()<.2)crack(u,v,b+(R()<.5?1:-1)*(.6+R()*.6),L*.45,wd*.6,dp-1);};
+  crack(W*.52,H*.30,-1.2,16,3.6,2);crack(W*.52,H*.30,1.9,14,3.2,2);crack(W*.18,H*.62,2.4,18,3.2,2);crack(W*.86,H*.44,.3,15,2.8,1);});
+  const m=mesh(p,new T.PlaneGeometry(w,h),std({map:t,transparent:true,roughness:1,polygonOffset:true,polygonOffsetFactor:-1}),0,0,.003);m.castShadow=false;return m;}
+let LS=w=>w/2.9*2/6.27;
+// ---- acting. Every pose starts from rest, so a frame depends only on its time
+const E=new T.Euler(),Q=new T.Quaternion();
+export function rest(P){for(const[k,b]of Object.entries(P.bones)){b.quaternion.identity();b.position.copy(P.rest[k]);}for(const m of Object.values(P.mesh))m.morphTargetInfluences?.fill(0);P.root.updateMatrixWorld(true);return P;}
+export function turn(P,b,x=0,y=0,z=0){const o=P.bones[b];o.quaternion.multiply(Q.setFromEuler(E.set(x,y,z)));o.updateWorldMatrix(false,true);return P;}
+export const W=(P,x,y,z)=>P.root.localToWorld(V(x,y,z)),at=(P,x,y,z,ry=0)=>{P.root.position.set(x,y,z);P.root.rotation.set(0,ry,0);P.root.updateMatrixWorld(true);return P;};
+export function hand(P,S,p,{pole=null,grip=.3,roll=0,flat=0,pitch=0}={}){const k=S==='Left'?1:-1;reach(P,S,p,pole||W(P,k*.75,.9,-.3));twist(P,S+'ForeArm',S+'Hand',k*roll);if(pitch)turn(P,S+'Hand',0,0,-k*pitch);if(flat)turn(P,S+'Hand',0,-k*flat,0);curl(P,S,grip,grip*.6,.25);}
+export function sit(P,{seat=.46,lean=.06,feet=.42,wide=.15}={}){rest(P);P.bones.Hips.position.y=(seat+.115);P.bones.Hips.position.z=-.02;P.root.updateMatrixWorld(true);turn(P,'Spine',lean);turn(P,'Spine1',lean*.6);turn(P,'Spine2',lean*.4);for(const[S,k]of[['Left',1],['Right',-1]]){reach(P,S,W(P,k*wide,.085,feet),W(P,k*(wide+.06),.6,2),false);const f=P.bones[S+'Foot'];f.quaternion.copy(f.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(P.root.getWorldQuaternion(new T.Quaternion())));}return P;}
+export function look(P,x=0,y=0,z=0,ex=0,ey=0){turn(P,'Neck',x*.4,y*.4,z*.4);turn(P,'Head',x*.6,y*.6,z*.6);for(const e of['EyeL','EyeR'])P.bones[e]?.rotation.set(ex,ey,0);}
+export function blink(P,t,s=0){let b=0;const p=2.7+(s*.37%1);const u=((t+s*1.31)%p);b=Math.max(0,1-Math.abs(u-.12)/.09);P.face('blinkL',b);P.face('blinkR',b);}
+export {T,tex};
+export function legTo(P,S,p,pole=null){const k=S==='Left'?1:-1;reach(P,S,p,pole||W(P,k*.14,.6,2),false);const f=P.bones[S+'Foot'];f.quaternion.copy(f.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(P.root.getWorldQuaternion(new T.Quaternion())));f.updateWorldMatrix(false,true);}
+// hand orientation in world space: where the fingers point and where the palm faces
+const M4=new T.Matrix4();function basis(f,n){f=f.clone().normalize();const s=new T.Vector3().crossVectors(f,n).normalize(),m=new T.Vector3().crossVectors(s,f);return new T.Quaternion().setFromRotationMatrix(M4.makeBasis(f,m,s));}
+export function palm(P,S,fing,face,k=1){const h=P.bones[S+'Hand'],r=P.rest,f=r[S+'HandMiddle1'],i=r[S+'HandIndex1'],p=r[S+'HandPinky1'],a=i.clone().sub(p),n=new T.Vector3().crossVectors(a,f).normalize().multiplyScalar(S==='Left'?-1:1),b0=basis(f,n),q=basis(fing,face).multiply(b0.invert()),l=h.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q);h.quaternion.slerp(l,k);h.updateWorldMatrix(false,true);}
+// cloth flag, pinned on the left edge; hang=true lets it fall in folds beside a pole
+export function flag(p,map,w,h,x,y,z,hang=false){const g=new T.PlaneGeometry(w,h,48,24);g.translate(w/2,0,0);const B=g.attributes.position.array.slice(),o=mesh(p,g,new T.MeshPhysicalMaterial({map,side:2,roughness:.75,sheen:.5,sheenRoughness:.5}),x,y,z);o.wave=(t,k=1)=>{const a=g.attributes.position;for(let i=0;i<a.count;i++){const u=B[i*3]/w,v=B[i*3+1]/h+.5;if(hang){const c=.34+.05*v,d=1-v;a.setXYZ(i,u*w*c+.02*Math.sin(d*3),B[i*3+1]-u*h*.42*(1-.25*u)+.0,.055*Math.sin(u*17+d*1.6+.10*Math.sin(t*1.1))*(.35+u));}else{const s=u*7-t*4.6;a.setXYZ(i,B[i*3]*(1-.04*k)+0,B[i*3+1]-.06*w*u*u+.02*w*u*Math.sin(s*.7+v*2),k*w*(.10*u*Math.sin(s+v*1.1)+.03*u*Math.sin(s*2.3+v*3)));}}a.needsUpdate=true;g.computeVertexNormals();};o.wave(0);return o;}
+await(async()=>{const f=new FontFace('QudsBlack','url(ch/quds_black.ttf)');await f.load();document.fonts.add(f);})().catch(e=>console.log('font',e.message));
+// paper sheet texture with a heading and grey lines
+export const sheet=(title,{lines=12,bg='#ece5d3',stamp='',w=600,h=810,pic=null}={})=>canvas(w,h,(x)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle='#23201b';x.direction='rtl';x.textAlign='center';x.font=`${Math.round(w*.12)}px QudsBlack`;x.fillText(title,w/2,h*.13);x.fillStyle='#8b8577';for(let i=0;i<lines;i++){const L=w*.82*(.72+.28*((i*7)%5)/5);x.fillRect(w*.91-L,h*.2+i*h*.75/lines,L,h*.013);}if(pic)pic(x,w,h);if(stamp){x.save();x.translate(w*.33,h*.8);x.rotate(-.18);x.strokeStyle=x.fillStyle='rgba(168,20,28,.85)';x.lineWidth=9;x.strokeRect(-w*.2,-h*.06,w*.4,h*.12);x.font=`${Math.round(w*.12)}px QudsBlack`;x.fillText(stamp,0,h*.032);x.restore();}});
+// quiet standing with breath and weight shift
+export function stance(P,t,{s=0,arms='down',wide=.11}={}){const b=Math.sin(t*1.5+s),w=Math.sin(t*.55+s*2.3);P.bones.Hips.position.x+=.012*w;P.bones.Hips.position.y-=.006;P.root.updateMatrixWorld(true);turn(P,'Spine',.02,.0,-.012*w);turn(P,'Spine2',-.012*b-.02);for(const[S,k]of[['Left',1],['Right',-1]]){legTo(P,S,W(P,k*wide,.075,k*.03));}
+  if(arms==='down')for(const[S,k]of[['Left',1],['Right',-1]]){hand(P,S,W(P,k*(.30+.008*b),.83,.06),{pole:W(P,k*.55,1.05,-.5),grip:.4,roll:0});palm(P,S,W(P,k*.02,-1,.12).sub(W(P,0,0,0)),W(P,-k,0,.1).sub(W(P,0,0,0)),.9);}
+  if(arms==='back')for(const[S,k]of[['Left',1],['Right',-1]]){hand(P,S,W(P,k*.05,.98,-.20),{pole:W(P,k*.9,1.1,-.45),grip:.6});}
+  if(arms==='fold')for(const[S,k]of[['Left',1],['Right',-1]]){hand(P,S,W(P,-k*.13,1.17+.03*k,.27+.03*k),{pole:W(P,k*.7,.95,.3),grip:.5});palm(P,S,W(P,-k,.1,-.25).sub(W(P,0,0,0)),W(P,0,.1,-1).sub(W(P,0,0,0)),.8);}
+  return P;}
+// walk cycle: v m/s along the actor's own +z; feet planted by phase
+export function walk(P,t,{v=1.1,s=0,stride=.62,arms=1}={}){const f=v/(2*stride),ph=(t*f+s)%1,st=x=>{x=((x%1)+1)%1;return x<.6?[mix(.5,-.5,x/.6),0]:[mix(-.5,.5,sm((x-.6)/.4)),Math.sin(PI*(x-.6)/.4)];};P.bones.Hips.position.y+=-.028+.018*Math.cos(ph*4*PI);P.bones.Hips.position.x+=.018*Math.sin(ph*2*PI);P.root.updateMatrixWorld(true);turn(P,'Spine',.05,.10*Math.sin(ph*2*PI),0);turn(P,'Spine2',.02,-.18*Math.sin(ph*2*PI),0);
+  for(const[S,k,o]of[['Left',1,0],['Right',-1,.5]]){const[z,h]=st(ph+o);legTo(P,S,W(P,k*.095,.08+.13*h,z*stride));turn(P,S+'Foot',.55*h-(z>.35&&!h?.25:0),0,0);if(arms){const a=-z;hand(P,S,W(P,k*.29,.86+.05*Math.abs(a),.06+.42*a*arms),{pole:W(P,k*.5,1.05,-.9),grip:.45});palm(P,S,W(P,k*.02,-1,.25+.5*a).sub(W(P,0,0,0)),W(P,-k,0,.05).sub(W(P,0,0,0)),.8);}}return P;}
+// open hand held to the brow
+export function salute(P,k){const h=P.bones.Head.getWorldPosition(V()),p=h.add(W(P,-.125,.105,.125).sub(W(P,0,0,0))),d=W(P,-.36,.83,.10).lerp(p,k).add(W(P,-.26*Math.sin(PI*k),0,.05*Math.sin(PI*k)).sub(W(P,0,0,0)));hand(P,'Right',d,{pole:W(P,-.95,mix(1.05,1.55,k),mix(-.4,.15,k)),grip:.4*(1-k)});palm(P,'Right',W(P,mix(-.05,.72,k),mix(-1,.55,k),mix(.1,-.05,k)).sub(W(P,0,0,0)),W(P,mix(1,.25,k),mix(0,-.55,k),mix(0,-.55,k)).sub(W(P,0,0,0)),.95);}
+// plain generic rifle outline for silhouettes, muzzle along +z
+export function rifle(p){const g=group(p),m=std({color:0x15161a,roughness:.5,metalness:.5});box(g,m,0,0,0,.04,.075,.34);box(g,m,0,-.01,-.30,.035,.10,.28);box(g,m,0,.01,.30,.04,.05,.28);const b=cyl(g,m,0,.015,.56,.010,.30);b.rotation.x=PI/2;const mg=box(g,m,0,-.13,.09,.03,.20,.07);mg.rotation.x=-.22;const h=box(g,m,0,-.09,-.10,.03,.12,.045);h.rotation.x=.3;box(g,m,0,.06,.0,.012,.03,.12);return g;}
+// both hands on a rifle carried low across the body
+export function carry(P,g,{y=1.12,a=.5}={}){const o=W(P,.02,y,.27),R=W(P,-.16,y-.09,.20),L=W(P,.20,y+.03,.33);hand(P,'Right',R,{pole:W(P,-.8,.95,-.4),grip:.8});hand(P,'Left',L,{pole:W(P,.8,.85,-.1),grip:.7});palm(P,'Right',W(P,.4,.1,1).sub(W(P,0,0,0)),W(P,1,.1,-.2).sub(W(P,0,0,0)),.8);palm(P,'Left',W(P,-.5,.2,.8).sub(W(P,0,0,0)),W(P,0,1,-.3).sub(W(P,0,0,0)),.8);const d=W(P,1,-a,.55).sub(W(P,0,0,0));g.position.copy(o);g.lookAt(o.clone().add(d));}

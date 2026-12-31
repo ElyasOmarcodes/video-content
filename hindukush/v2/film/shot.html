@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+<script type=module>
+// one shot = one file in shots/. ?s=name&w=&h=&n= ; window.frame(t) gives the picture at t seconds of the shot
+import {T,Film,Rig,env} from './core.js';import {person,WARDROBE} from './people.js';import * as K from './set.js';
+const q=new URLSearchParams(location.search),W=+(q.get('w')||540),H=+(q.get('h')||960),N=+(q.get('n')||8),f=new Film(W,H,document.getElementById('c')),s=new T.Scene(),c=new T.PerspectiveCamera(38,W/H,.05,420);
+const t0=performance.now(),cx={film:f,scene:s,cam:c,rig:new Rig(s),T,K,env:async(n,k=.5)=>{const e=await env(f,`${n}.hdr`);s.environment=e.env;s.environmentIntensity=k;return e;},actor:async(n,o={})=>{const P=await person(n,{over:await WARDROBE[n](),...o});P.name=n;s.add(P.root);return P;},
+ view(p,a,fov=38,roll=0){c.position.set(...p);c.fov=fov;c.up.set(Math.sin(roll),Math.cos(roll),0);c.lookAt(...a);c.updateProjectionMatrix();}};
+const {LIST}=await import('./shots/list.js'),id=q.get('s'),[A,B]=LIST[id],S=await import(`./shots/${id}.js`);cx.start=A;cx.len=B-A;
+const D=await S.default(cx),go=(r,n=N)=>{r=Math.min(r,cx.len);const t=A+r,dr=x=>{x=Math.min(B,Math.max(A,x));D.draw(x,(x-A)/(B-A));};dr(t);const o={n:D.n||n,aperture:D.aperture??.006,focus:D.focus?D.focus():film.f0||3,seed:Math.round(t*30),set:(i,m,dt)=>{cx.rig.set(i,m);dr(t+dt*(D.shutter??.5)/30);}};film.look.fade=D.fade?D.fade(t):1;film.frame(s,c,o);};const film=f;
+window.len=B-A;window.frame=(t,qu=.94)=>{go(t);return document.querySelector('canvas').toDataURL('image/jpeg',qu).split(',')[1];};
+const l=performance.now();go(+(q.get('t')||0));f.r.getContext().finish();window.ms=Math.round(performance.now()-l)+' load '+Math.round(l-t0);window.done=1;
+</script>
