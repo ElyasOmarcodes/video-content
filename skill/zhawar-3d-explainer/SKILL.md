@@ -26,13 +26,14 @@ The start decides whether the film is watched. **Read `references/hook.md`.** Fi
 
 ## 4. Scenes
 **Read `references/scenes.md`** (nothing floats, camera above ground, how to show one part: lift out, ghost, take apart) and `references/look.md` (camera, letters, sharpness, end card).
-- One storyboard line per sentence: what is seen, from which side, which mode shows the part.
+- **Read `references/guide-the-eye.md`**: when the voice says "here", the eye must already be there; every new part starts from the last known one; repeated steps are counted out.
+- One storyboard line per sentence, with the table from that file, plus the side and the mode that shows the part.
 - Build in three.js (`references/production.md`; working example in `example/code`). No Blender.
 
 ## 5. Checks before the long render
 1. Automatic scene check reports no problems (`example/code/check.js` is the model; write one for each new film).
 2. Look at stills of every scene at full size, not only thumbnails.
-3. Freeze test: in one second, is it clear which part is meant?
+3. Freeze test at every pointing word and across every change of place (`references/guide-the-eye.md`): in one second, with the text covered, is it clear which part is meant and where it sits?
 4. First two seconds without sound: does it still make one stop?
 
 ## 6. Render, sound, deliver
