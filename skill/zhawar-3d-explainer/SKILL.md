@@ -22,7 +22,8 @@ The start decides whether the film is watched. **Read `references/hook.md`.** Fi
 1. Write the text around the chosen hook, with full vowel marks (اعراب).
 2. Run `scripts/learn.py check draft.txt`, correct what the user corrected before.
 3. Send the whole text in a copyable block. Ask: approve it, or edit it and send it back?
-4. If it comes back edited: use the user's version word for word, run `scripts/learn.py draft.txt returned.txt "topic"`, tell the user in two or three lines what you learned. A changed number or fact that is now wrong: say so before the voice is made.
+   If it is approved unchanged, run `learn.py` with the same file twice, so the approved words are remembered.
+4. If it comes back edited: use the user's version word for word, run `scripts/learn.py draft.txt returned.txt "topic"`, tell the user in two or three lines what you learned, and turn marks that repeat into a rule in `references/text.md`. A changed number or fact that is now wrong: say so before the voice is made.
 5. No voice, no render before approval.
 
 ## 4. Scenes

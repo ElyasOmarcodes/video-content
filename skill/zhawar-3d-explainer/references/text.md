@@ -20,4 +20,18 @@
 - The user pairs a word with an everyday synonym: "نري او باریکه وزرونه".
 - Many corrections close a consonant with sukun (وَزْرُونَه، نَرَمْ، تَاوْ): do not add a vowel that is not spoken.
 
+## The user's vowel marks as rules (seen in two films; use for words never seen before)
+- Verb nouns and past forms carry an open vowel, not sukun, before the last و or ل: مَعْلُومَوَل، کَوَلَه، پَیَل، وَتَلِي، شَوِي (not مَعْلُومَول، کَوْلَه، پَیْل، وَتْلِي، شْوِي). But شْوَه، شْوې، شْنَه stay with sukun on the first letter.
+- Loan words are opened up: مِتَر، کِیلُومِتَر، مُوبَایَل (not مِتْر).
+- Two consonants at the start: sukun on the first, also before ی and و: بْیَا، تْیَارَه، لْوَړ، سْتَاسُو، بْرېښْنَا، کْړَل.
+- Long u is written with damma: اُوبَه، تُورَه، لُوی، سْتَاسُو. Commands with و take damma: وُلِیکَئ، وُګَرْځِي.
+- A short word may end in sukun where nothing is spoken: یَوْ، تَاوْ، څَرْخْ.
+- Where two approved forms exist, the newest one is used (`last` in `learned/words.json`).
+
+## The user's grammar and wording
+- Habit in the past always with به: "یو کس به لاندې کیندنه کوله", "څراغونه به یې بل کړل", "که به څاڅکی ... ودرېد". Without به it sounds like one single event.
+- یو before masculine nouns, یوه before feminine: یو تار، یو کیلومتر.
+- Result of a condition: "اوبه به ودریږي", not the bare present.
+- "دې وروستیو کې" rather than "نن" for a recent development.
+
 After each new round add what is general here, not only single words.
