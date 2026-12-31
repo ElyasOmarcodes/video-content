@@ -24,3 +24,7 @@ If the user already named the interesting point, build on that and offer only sh
 - Open a gap and do not close it: the answer comes later. Then keep opening the next one ("but why...", "the second secret...").
 - Every hook must be true and must be answered in the film. A false promise costs trust.
 - The end gives a question for the comments and leads back to the start.
+
+## What the user likes
+- Hooks in the form of a question about something that seems impossible (karez film: "no pump, no electricity: how does this water come by itself?"). When offering hooks, word most of them as questions.
+- The film must not waste a second: every scene answers one question and opens the next.
