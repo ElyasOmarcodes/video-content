@@ -10,6 +10,9 @@ float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p
 float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 float cloud(vec2 p){p=p/900.+tm*.012;return smoothstep(.36,.62,nn(p)*.6+nn(p*2.3)*.28+nn(p*5.1)*.12);}
 `;
+const DET=`// land detail at every size the eye can still separate: each octave fades out before it gets smaller than two pixels
+float ff(vec2 p,float px,float rk){float s=0.,L=210.;for(int i=0;i<6;i++){float w=1.-smoothstep(L*.22,L*.5,px);if(w<=0.)break;float n=nn(p/L);n=mix(n,1.-abs(2.*n-1.),rk);s+=L*w*n;L*=.47;p=mat2(.8,.6,-.6,.8)*p+17.3;}return s;}
+`;
 const airU=s=>{s.uniforms.haze=HAZE;s.uniforms.sunD=SUN;s.uniforms.tm=TIME;};
 // any standard material gets the same air as the ground
 export function airy(m,{sway=0,shade=true}={}){m.onBeforeCompile=s=>{airU(s);s.vertexShader='varying vec3 vW;uniform float tm;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -38,17 +41,20 @@ export async function buildWorld(scene,{q=1}={}){
   const onPath=(x,z)=>{let d=1e9;for(const p of PP)d=Math.min(d,Math.hypot(p.x-x,p.z-z));return d;},PP=cu.getPoints(90);
   const m=new T.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:.55});m.onBeforeCompile=q=>{airU(q);const u={fc,nc,fl,d1,d1n,d2,gr,rk,pt};for(const k in u)q.uniforms['t_'+k]={value:u[k]};q.uniforms.mp={value:new T.Vector4(c,s,sx,sz)};q.uniforms.kk={value:new T.Vector2(FK,NK)};
     q.vertexShader='varying vec3 vW,vNw;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vW=(modelMatrix*vec4(position,1.)).xyz;vNw=normal;');
-    q.fragmentShader='varying vec3 vW,vNw;uniform sampler2D t_fc,t_nc,t_fl,t_d1,t_d1n,t_d2,t_gr,t_rk,t_pt;uniform vec4 mp;uniform vec2 kk;float wat,pth;\n'+FOG+q.fragmentShader
+    q.fragmentShader='varying vec3 vW,vNw;uniform sampler2D t_fc,t_nc,t_fl,t_d1,t_d1n,t_d2,t_gr,t_rk,t_pt;uniform vec4 mp;uniform vec2 kk;float wat,pth;\n'+FOG+DET+q.fragmentShader
       .replace('#include <color_fragment>',`vec2 X=vec2(vW.x*mp.x-vW.z*mp.y,vW.x*mp.y+vW.z*mp.x)+mp.zw;float dc=distance(cameraPosition,vW);
  vec3 far=texture2D(t_fc,X/kk.x+.5).rgb;vec2 un=X/kk.y+.5;vec3 near=texture2D(t_nc,un).rgb;vec2 e=abs(un-.5)*2.;float w=smoothstep(1.,.86,max(e.x,e.y));vec3 col=mix(far,near,w);wat=1.-texture2D(t_fl,X/kk.x+.5).r;wat*=1.-w;
  float lm=dot(col,vec3(.3,.6,.1));vec3 g1=texture2D(t_d1,vW.xz*.11).rgb,g2=texture2D(t_d1,vW.zx*.023+.3).rgb,g3=texture2D(t_d2,vW.xz*.45).rgb;float l1=dot(g1,vec3(.3,.6,.1)),l2=dot(g2,vec3(.3,.6,.1));
  float dk=exp(-dc*.004);col*=mix(1.,mix(.45,1.7,smoothstep(.02,.22,l1)),dk*.75)*mix(1.,mix(.6,1.45,smoothstep(.02,.22,l2)),.6*exp(-dc*.0007));
  col*=.78+.44*nn(vW.xz*.05)*mix(1.,.8,dk)+.12*nn(vW.xz*.7)*dk;col=mix(col,col*vec3(1.25,1.12,.75),smoothstep(.55,.8,nn(vW.xz*.011+7.))*.5);
  float sl=1.-vNw.y;vec3 rw=abs(vNw);rw/=rw.x+rw.y+rw.z;vec3 rock=(texture2D(t_rk,vW.zy*.0021).rgb*rw.x+texture2D(t_rk,vW.xy*.0021).rgb*rw.z+texture2D(t_rk,vW.xz*.0021).rgb*rw.y)*.6+.4*(texture2D(t_rk,vW.zy*.0093).rgb*rw.x+texture2D(t_rk,vW.xy*.0093).rgb*rw.z+texture2D(t_rk,vW.xz*.0093).rgb*rw.y);col=mix(col,rock*1.5*vec3(1.,.98,.94),smoothstep(.30,.55,sl)*.6*step(3000.,dc));
+ {float px=dc*.00055,st=smoothstep(.26,.5,sl),fr=smoothstep(900.,2600.,dc);vec2 q=vW.xz+vW.y*vec2(.55,.35);float str=nn(vec2(dot(vW.xz,vec2(.7,.7))/34.,vW.y/260.))*.6+nn(vec2(dot(vW.xz,vec2(.7,-.7))/13.,vW.y/120.))*.4*(1.-smoothstep(4.,9.,px));float lay=nn(vec2(vW.y/19.+nn(vW.xz/300.)*5.,3.))*(1.-smoothstep(6.,13.,px));
+  col*=mix(1.,mix(.62,1.42,str*.65+lay*.35),st*fr);
+  float reg=smoothstep(.50,.62,nn(vW.xz/780.+3.)*.6+nn(vW.xz/260.)*.4)*(1.-smoothstep(.34,.5,sl))*(1.-smoothstep(1500.,1900.,vW.y+1100.)),cr=nn(vW.xz/11.)*.55+nn(vW.xz/5.)*.45*(1.-smoothstep(2.,5.,px));col=mix(col,vec3(.018,.045,.016)*(.45+1.5*cr),reg*fr*.88*smoothstep(.22,.42,cr+.12));}
  pth=texture2D(t_pt,vW.xz/240.+.5).r*step(max(abs(vW.x),abs(vW.z)),119.);pth=smoothstep(.35,.65,pth+(nn(vW.xz*3.)-.5)*.5);vec3 gv=texture2D(t_gr,vW.xz*.45).rgb;col=mix(col,gv*vec3(1.05,1.,.9)*1.15,pth);
  col*=1.28;diffuseColor.rgb=mix(col,vec3(.012,.05,.085),wat);`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.12,wat);')
-      .replace('#include <normal_fragment_maps>',`{vec3 b=texture2D(t_d1n,vW.xz*.11).xyz*2.-1.,b2=texture2D(t_d1n,vW.xz*.6).xyz*2.-1.;float k=exp(-dc*.006)*(1.-wat);vec3 wn=normalize(vNw+vec3(b.x*.9+b2.x*.5,0.,-(b.y*.9+b2.y*.5))*k*.8);float rel=(1.-k)*smoothstep(400.,3000.,dc)*(1.-wat);float ex=nn(vW.xz*.045)-nn(vW.xz*.045+vec2(.3,0.)),ez=nn(vW.xz*.045)-nn(vW.xz*.045+vec2(0.,.3));wn=normalize(wn+vec3(ex,0.,ez)*.9*rel);normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`)
+      .replace('#include <normal_fragment_maps>',`{vec3 b=texture2D(t_d1n,vW.xz*.11).xyz*2.-1.,b2=texture2D(t_d1n,vW.xz*.6).xyz*2.-1.;float k=exp(-dc*.006)*(1.-wat);vec3 wn=normalize(vNw+vec3(b.x*.9+b2.x*.5,0.,-(b.y*.9+b2.y*.5))*k*.8);float rel=(1.-k)*smoothstep(400.,3000.,dc)*(1.-wat);float ex=nn(vW.xz*.045)-nn(vW.xz*.045+vec2(.3,0.)),ez=nn(vW.xz*.045)-nn(vW.xz*.045+vec2(0.,.3));wn=normalize(wn+vec3(ex,0.,ez)*.9*rel);{float px=dc*.00055,h=max(2.2,px*1.1),sl=1.-vNw.y,st=smoothstep(.22,.5,sl),fr=smoothstep(500.,2200.,dc)*(1.-wat);vec2 q=vW.xz+vW.y*vec2(.55,.35);float f0=ff(q,px,st),fx=ff(q+vec2(h,0.),px,st),fz=ff(q+vec2(0.,h),px,st);wn=normalize(wn-vec3(fx-f0,0.,fz-f0)/h*mix(.10,.52,st)*fr);}normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`)
       .replace('#include <opaque_fragment>','outgoingLight*=mix(.50,1.,cloud(vW.xz));outgoingLight=air(outgoingLight,vW);\n#include <opaque_fragment>');};
   const ground=new T.Mesh(g,m);ground.receiveShadow=true;ground.frustumCulled=false;scene.add(ground);
   const r=rnd(5),W={H,PATH:cu,onPath,ground,toScene};

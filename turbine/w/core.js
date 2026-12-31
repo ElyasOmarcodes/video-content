@@ -16,13 +16,17 @@ C.lights_physical_pars_fragment=C.lights_physical_pars_fragment.replace('vec3 ir
 #endif`).replace('reflectedLight.directSpecular += irradiance * BRDF_GGX(','reflectedLight.directSpecular += irrS * BRDF_GGX(');
 export const halton=(i,b)=>{let f=1,r=0;for(;i>0;i=Math.floor(i/b)){f/=b;r+=f*(i%b);}return r;};
 export class Film{
-  constructor(w,h,canvas){
-    this.w=w;this.h=h;const r=this.r=new T.WebGLRenderer({canvas,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
-    r.setPixelRatio(1);r.setSize(w,h,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NoToneMapping;r.outputColorSpace=T.LinearSRGBColorSpace;
+  constructor(w,h,canvas,ss=1){
+    const w0=w,h0=h;w*=ss;h*=ss;this.w=w;this.h=h;this.ss=ss;const r=this.r=new T.WebGLRenderer({canvas,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+    r.setPixelRatio(1);r.setSize(w0,h0,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NoToneMapping;r.outputColorSpace=T.LinearSRGBColorSpace;
     const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false};
     this.a=new T.WebGLRenderTarget(w,h,o);this.sum=new T.WebGLRenderTarget(w,h,{...o,type:T.FloatType,depthBuffer:false});
     this.b1=new T.WebGLRenderTarget(w>>2,h>>2,{...o,depthBuffer:false});this.b2=this.b1.clone();
     const q=this.q=new T.Mesh(new T.PlaneGeometry(2,2));this.qs=new T.Scene();this.qs.add(q);q.frustumCulled=false;this.qc=new T.OrthographicCamera(-1,1,1,-1,0,1);
+    if(ss>1)this.o8=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false});
+    // windowed-sinc reduction of the oversized picture, then a light unsharp mask: crisp edges without steps
+    this.down=new T.ShaderMaterial({vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`uniform sampler2D t;uniform float ss,am;float k(float x){x=abs(x);if(x<1e-4)return 1.;if(x>=3.)return 0.;float a=3.14159265*x;return 3.*sin(a)*sin(a/3.)/(a*a);}
+      void main(){vec2 c=gl_FragCoord.xy*ss;ivec2 b=ivec2(floor(c));vec3 s=vec3(0.),g=vec3(0.),lo=vec3(9.),hi=vec3(-9.);float w=0.,v=0.;int R=int(ceil(3.*ss));for(int y=-R;y<R;y++)for(int x=-R;x<R;x++){vec2 d=(vec2(b+ivec2(x,y))+.5-c)/ss;vec3 q=texelFetch(t,clamp(b+ivec2(x,y),ivec2(0),textureSize(t,0)-1),0).rgb;float a=k(d.x)*k(d.y);s+=q*a;w+=a;float e=exp(-dot(d,d)*.9);g+=q*e;v+=e;if(max(abs(d.x),abs(d.y))<1.6){lo=min(lo,q);hi=max(hi,q);}}s/=w;g/=v;gl_FragColor=vec4(clamp(s+(s-g)*am,lo,hi),1.);}`,uniforms:{t:{value:null},ss:{value:ss},am:{value:.55}},depthTest:false,depthWrite:false});
     const vs='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
     this.add=new T.ShaderMaterial({vertexShader:vs,fragmentShader:'varying vec2 u;uniform sampler2D t;uniform float k,m;void main(){vec3 c=min(texture2D(t,u).rgb,vec3(m));gl_FragColor=vec4(c*k,1.);}',uniforms:{t:{value:null},k:{value:1},m:{value:6}},blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,depthTest:false,depthWrite:false,transparent:true});
     this.blur=new T.ShaderMaterial({vertexShader:vs,fragmentShader:'varying vec2 u;uniform sampler2D t;uniform vec2 d;uniform float th;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-9;i<=9;i++){float g=exp(-float(i*i)/32.);vec3 c=texture2D(t,u+d*float(i)).rgb;if(th>0.){vec2 e=d.yx*.5;c=(c+texture2D(t,u+d*(float(i)+.5)+vec2(0.,d.x*.5)).rgb+texture2D(t,u+d*(float(i)+.25)-vec2(0.,d.x*.5)).rgb)/3.;}if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*2.5,l);}s+=c*g;w+=g;}gl_FragColor=vec4(s/w,1.);}',uniforms:{t:{value:null},d:{value:new T.Vector2()},th:{value:0}},depthTest:false,depthWrite:false});
@@ -55,7 +59,7 @@ export class Film{
     B.t.value=this.sum.texture;B.d.value.set(1/(this.w>>2),0);B.th.value=L.threshold;this.pass(this.blur,this.b1);
     B.t.value=this.b1.texture;B.d.value.set(0,1/(this.h>>2));B.th.value=0;this.pass(this.blur,this.b2);for(const k of[1.7,2.9]){B.t.value=this.b2.texture;B.d.value.set(k/(this.w>>2),0);this.pass(this.blur,this.b1);B.t.value=this.b1.texture;B.d.value.set(0,k/(this.h>>2));this.pass(this.blur,this.b2);}
     o.t.value=this.sum.texture;o.b.value=this.b2.texture;o.ex.value=L.exposure;o.bl.value=L.bloom;o.sa.value=L.sat;o.co.value=L.contrast;o.vi.value=L.vig;o.gr.value=L.grain;o.se.value=(seed*7.13)%31;o.fa.value=L.fade;o.ti.value.fromArray(L.tint);o.li.value.fromArray(L.lift);
-    this.pass(this.out,null);
+    if(this.ss>1){this.pass(this.out,this.o8);this.down.uniforms.t.value=this.o8.texture;this.pass(this.down,null);}else this.pass(this.out,null);
   }
 }
 // key light with a disc of size `r`; dome: the sky as many shadowed directions, one per sub-render
