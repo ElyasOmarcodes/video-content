@@ -21,7 +21,7 @@ def go(name,shots,w=1080,h=1920):
         for r,_,fs in os.walk(F):
             if any(k in r for k in ('/ph','/tex','/lib','/fonts','/hdr')): continue
             for f in fs:
-                if f.endswith(LIGHT): p=os.path.join(r,f); t.add(p,os.path.relpath(p,F))
+                if f.endswith(LIGHT) and not f.startswith(('labels','over')): p=os.path.join(r,f); t.add(p,os.path.relpath(p,F))
     d=f'{K}/{name}'; os.makedirs(d,exist_ok=True); s=open(R+'/worker.py').read().replace('@@TAR@@',base64.b64encode(b.getvalue()).decode()).replace('@@JOB@@',json.dumps(dict(shots=shots,w=w,h=h,par=3))); open(d+'/run.py','w').write(s)
     json.dump({"id":f"elyasomar/film-wt-{name}","title":f"film-wt-{name}","code_file":"run.py","language":"python","kernel_type":"script","is_private":True,"enable_gpu":True,"enable_internet":True,"machine_shape":"NvidiaTeslaT4","dataset_sources":[DS],"competition_sources":[],"kernel_sources":[]},open(d+'/kernel-metadata.json','w')); r=kg('kernels','push','-p',d,'--accelerator','NvidiaTeslaT4'); print(len(s)>>10,'KB',(r.stdout+r.stderr)[-200:])
 def log(name,sec=10):

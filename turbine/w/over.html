@@ -1,0 +1,83 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#567"><canvas id=c width=1080 height=1920></canvas>
+<script type=module>
+// everything that is written on the picture: captions, long-drawn key words, titles, counters, end card
+import {drawLabels,fonts,LAB,dg} from './labels2.js';
+await fonts();const W=1080,H=1920,g=c.getContext('2d'),J='\u200d',[AN,WD,ME]=await Promise.all(['ovd/anch.json','ovd/words.json','ovd/me.json'].map(u=>fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({}))));
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=x=>1-Math.pow(1-cl(x),3),back=x=>{x=cl(x);const k=1.9;return 1+(k+1)*Math.pow(x-1,3)+k*Math.pow(x-1,2);},sm=x=>{x=cl(x);return x*x*(3-2*x);};
+let WT='Asal';const F=s=>`900 ${s}px ${WT},PlexAr`;const GOLD='#ffc93c',FL='#fe2c55';
+let av=null;if(ME.photo){av=new Image();av.src=ME.photo;await av.decode();}
+// a word with a joint that can be drawn long. k: letters before the joint, L: length
+function measure(w,k,s){g.font=F(s);if(!k)return g.measureText(w).width;return g.measureText(w.slice(0,k)+J).width+g.measureText(J+w.slice(k)).width;}
+const wd=(w,k,s,L)=>measure(w,k,s)+(k?L:0);
+// x is the right edge. mode: 'fillText' or 'strokeText'
+function put(w,k,x,y,s,L,mode){g.font=F(s);g.textAlign='right';g.textBaseline='alphabetic';g.direction='rtl';if(!k||L<.5){g[mode](w,x,y);return;}const a=w.slice(0,k)+J,b=J+w.slice(k),wa=g.measureText(a).width,wt=g.measureText('ـ').width;g[mode](a,x,y);g.save();const x0=x-wa+s*.03,len=L+s*.06;g.beginPath();g.rect(x0-len,y-s*2,len,s*4);if(mode==='fillText'){g.clip();g.translate(x0+2,y);g.scale((len+4)/wt,1);g.fillText('ـ',0,0);}g.restore();if(mode!=='fillText'){g.save();g.translate(x0+2,y);const lw=g.lineWidth;for(let q=0;q<=Math.ceil(len/(wt*.6));q++)g.strokeText('ـ',-Math.min(q*wt*.6,Math.max(0,len-wt)),0);g.restore();}g[mode](b,x-wa-L,y);}
+// joints of the key words
+const KS={'باد':1,'عجیبه':4,'نري':1,'نری':1,'باریکه':5,'دایره':3,'دایرې':3,'لس':1,'ټنه':1,'هوا':1,'الوتکې':5,'کاږي':1,'برابر':3,'دننه':2,'غټه':1,'میله':2,'کرار':1,'برېښنا':4,'ګړندی':3,'ګړندۍ':3,'بایسکل':4,'لوی':1,'لویه':1,'کوچنی':3,'همداسې':5,'تکرارېږي':3,'اتیا':2,'تاوونه':1,'جنراټور':2,'مقناطیس':6,'مسو':1,'نږدې':1,'کېبلونو':2,'کورونو':1,'ټوربین':4,'ولې':2,'کمنټ':3,'تعقیب':4,'څنګه':2,'دېرش':3,'ډېر':1,'لږ':1,'څلرویشت':6,'تېز':1,
+'ښه':1,'تاو':1,'موبایل':4,'چارجولی':6,'سوال':1,'وزرونه':5,'ګرځي':3,'وګرځي':4,'متره':1,'جوړوي':1,'ثانیه':4,'تېرېږي':1,'منو':1,'نرم':1,'څېر':1,'تېر':1,'شي':1,'مخې':2,'ښکته':3,'پورته':4,'کولو':1,'مرسته':4,'کوي':1,'لپاره':2,'لري':1,'بس':1,'وګورو':2,'ګرځوي':3,'دقیقه':4,'یوازې':1,'ویشت':3,'ماشین':4,'تاوېدل':5,'غواړي':1,'یاد':1,'کړئ':1,'غاښور':3,'پای':1,'کار':1,'برخه':3,'شاوخوا':1,'تارونه':5,'تار':1,'پیدا':2,'کېږي':1,'همدا':2,'ټول':1,'بیا':2,'ځي':1,'سلګونو':4,'رسېږي':2,'ستاسو':3,'کله':2,'ځواب':3,'ولیکئ':3};
+const KEY=new Set(['دېرش','عجیبه','باد|2','دایره','ټنه','الوتکې','کاږي','برابر','دننه','میله|7','کرار','ګړندی|8','بایسکل','کوچنی|9','همداسې','ګړندی|10','اتیا','تاوونه','جنراټور','مقناطیس|12','مسو|12','برېښنا|13','راز|13','کورونو','ټوربین|15','کمنټ','څلرویشت','درې|11','ځله|11']);
+const strip=w=>w.replace(/[،.:؟!]/g,'');
+// phrases, one line each
+const PH=[];{let cur=null;const push=()=>{if(cur)PH.push(cur);cur=null;};WD.forEach((w,i)=>{if(!cur||cur.line!==w.line)push(),cur={line:w.line,W:[]};cur.W.push({...w,n:strip(w.w)});const n=cur.W.length,len=cur.W.map(x=>x.w).join(' ').length,nx=WD[i+1];if(w.w==='ولې؟'||w.w.endsWith('.')||/[،.:؟!]$/.test(w.w)&&n>1||n>=6||(len>=24&&nx&&nx.line===w.line&&!/^.{1,2}[،.:؟!]?$/.test(nx.w)))push();});push();}
+// very short leftovers join the phrase before
+for(let i=1;i<PH.length;i++){const a=PH[i-1],b=PH[i];if(a.line===b.line&&b.W[0].w!=='ولې؟'&&(b.W.length===1||b.W[b.W.length-1].e-b.W[0].s<.45)&&(a.W.length+b.W.length)<=7&&!/[.:؟!]$/.test(a.W.at(-1).w)){a.W.push(...b.W);PH.splice(i,1);i--;}}
+// every phrase gets one or two long-drawn words: the key words first, else the best of the others, near the end
+for(const p of PH){const K=p.W.filter(w=>(KEY.has(w.n)||KEY.has(w.n+'|'+(w.line+1))));for(const w of p.W){w.key=K.includes(w);w.L=w.key&&KS[w.n]?1.3:0;}const want=p.W.length>=5?2:p.W.length>=2?2:1;let n=p.W.filter(w=>w.L).length;const C=p.W.map((w,i)=>[w,i]).filter(([w])=>!w.L&&KS[w.n]&&w.n.length>=2).sort((a,b)=>(b[1]+b[0].n.length*.5)-(a[1]+a[0].n.length*.5));for(const[w,i]of C){if(n>=want)break;const nb=[p.W[i-1],p.W[i+1]].some(x=>x&&x.L);if(nb&&C.length>1&&p.W.length>3)continue;w.L=1.0;n++;}}
+const T0=l=>WD.filter(w=>w.line===l),SECR=[2,4,5];
+PH.forEach((p,i)=>{p.a=p.W[0].s-.08;p.z=i<PH.length-1?Math.min(PH[i+1].W[0].s-.08,p.W.at(-1).e+.55):p.W.at(-1).e+.3;p.skip=(SECR.includes(p.line)&&p.W[1]?.n==='راز')||p.a>93.95||(p.line===14&&p.W.length===1&&p.W[0].n==='ولې')||(p.line===7&&p.W.at(-1).n==='وکړو');});
+window.PH=PH;
+function caption(t){const p=PH.find(p=>t>=p.a&&t<p.z);if(!p||p.skip)return;let s=1;const z0=w=>(w.key?64:52)*s,sp=()=>17*s,ext=w=>w.L?z0(w)*w.L*back((t-w.s+.02)/.46):0,full=()=>p.W.reduce((a,w)=>a+wd(w.w,KS[w.n]||0,z0(w),w.L*z0(w)),0)+sp()*(p.W.length-1);while(full()>840)s-=.02;
+ const Ls=p.W.map(ext),ws=p.W.map((w,i)=>Math.max(0,wd(w.w,w.L?KS[w.n]:0,z0(w),Ls[i]))),tot=ws.reduce((a,b)=>a+b,0)+sp()*(p.W.length-1);const y=1468,o=out((t-p.a)/.16)*cl((p.z-t)/.08);
+ for(const m of['strokeText','fillText']){let x=540+tot/2;p.W.forEach((w,i)=>{const on=t>=w.s-.04,act=on&&t<(p.W[i+1]?.s??p.z)-.04,dy=(1-out((t-p.a-i*.025)/.22))*22,k=w.L?KS[w.n]:0,fs=z0(w);g.save();g.globalAlpha=o;
+   const cx=x-ws[i]/2,z=act?1+.06*Math.sin(Math.PI*cl((t-w.s+.04)/.26)):1;g.translate(cx,y+dy);g.scale(z,z);g.translate(-cx,-y);
+   if(m==='strokeText'){g.lineJoin='round';g.lineWidth=10;g.strokeStyle='rgba(8,14,22,.92)';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=16;g.shadowOffsetY=4;put(w.w,k,x,y,fs,Ls[i],m);}
+   else{g.fillStyle=w.key&&on?GOLD:act?'#ffe48a':'#fff';put(w.w,k,x,y,fs,Ls[i],m);if(on&&k){const q=(t-w.s-.1)/.55;if(q>0&&q<1){const xx=x-ws[i]*q,G=g.createLinearGradient(xx-60,0,xx+60,0);G.addColorStop(0,'rgba(255,255,255,0)');G.addColorStop(.5,'rgba(255,255,255,.95)');G.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=G;put(w.w,k,x,y,fs,Ls[i],m);}}}
+   g.restore();x-=ws[i]+sp();});}}
+// big title whose joint is pulled out while the light runs along it
+function title(t,a,z,parts,y,{s=126,L=230,num='',col=['#fff3c4','#ffc93c','#ff9d1e'],sub=''}={}){if(t<a||t>z)return;const o=out((t-a)/.2)*sm((z-t)/.28),u=back((t-a-.10)/.62),e=sm((z-t)/.28),pull=Math.max(0,L*u*(.35+.65*e));const w=parts.map(([w,k])=>wd(w,k,s,k?pull:0)),gap=s*.30,tot=w.reduce((a,b)=>a+b,0)+gap*(parts.length-1),sc=Math.min(1,960/tot);
+ g.save();g.globalAlpha=o;g.translate(540,y+(1-out((t-a)/.35))*50);g.scale(sc,sc);
+ {const G=g.createRadialGradient(0,-s*.3,10,0,-s*.3,s*3);G.addColorStop(0,'rgba(6,12,20,.50)');G.addColorStop(1,'rgba(6,12,20,0)');g.save();g.scale(1.25,.62);g.fillStyle=G;g.fillRect(-900,-900,1800,1800);g.restore();}
+ const run=(m,f)=>{let x=tot/2;parts.forEach(([v,k],i)=>{f(x,w[i]);put(v,k,x,0,s,k?pull:0,m);x-=w[i]+gap;});};
+ g.lineJoin='round';g.lineWidth=18;g.strokeStyle='rgba(8,14,22,.95)';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=36;g.shadowOffsetY=10;run('strokeText',()=>{});g.shadowColor='transparent';
+ const G=g.createLinearGradient(0,-s*.75,0,s*.35);G.addColorStop(0,col[0]);G.addColorStop(.5,col[1]);G.addColorStop(1,col[2]);run('fillText',()=>{g.fillStyle=G;});
+ const q=(t-a-.35)/.75;if(q>0&&q<1){const xx=tot/2-tot*q,S=g.createLinearGradient(xx-120,0,xx+120,40);S.addColorStop(0,'rgba(255,255,255,0)');S.addColorStop(.5,'rgba(255,255,255,1)');S.addColorStop(1,'rgba(255,255,255,0)');run('fillText',()=>{g.fillStyle=S;});}
+ // line drawn under the word
+ const v=out((t-a-.25)/.5)*e;g.strokeStyle=col[1];g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(tot/2,s*.62);g.lineTo(tot/2-tot*v,s*.62);g.stroke();
+ if(num){const k=back((t-a-.05)/.4);g.translate(0,-s*1.45);g.scale(k,k);g.fillStyle=col[1];g.beginPath();g.arc(0,0,44,0,7);g.fill();g.fillStyle='#1a1206';g.font=F(68);g.textAlign='center';g.textBaseline='alphabetic';const q=dg(num),mm=g.measureText(q);g.fillText(q,(mm.actualBoundingBoxLeft-mm.actualBoundingBoxRight)/2,(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2);}
+ g.restore();}
+const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);};
+function phone(t){const a=1.9,z=6.25;if(t<a||t>z)return;const o=out((t-a)/.3)*sm((z-t)/.3),p=cl((t-1.75)/(1/.3682)),n=Math.min(30,Math.floor(p*30+.02)),f=p>=1?1:(p*30)%1;g.save();g.globalAlpha=o;g.translate(540,1262+(1-back((t-a)/.5))*120);g.scale(.68,.68);
+ g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=40;g.shadowOffsetY=14;g.fillStyle='rgba(10,16,24,.80)';rr(-310,-165,620,330,52);g.fill();g.shadowColor='transparent';
+ g.save();g.translate(185,0);g.rotate(.06);g.fillStyle='#f3f6f9';rr(-74,-138,148,276,28);g.fill();g.fillStyle='#0d1720';rr(-64,-128,128,256,20);g.fill();g.save();rr(-64,-128,128,256,20);g.clip();const G=g.createLinearGradient(0,128,0,-128);G.addColorStop(0,'#12b95a');G.addColorStop(1,'#7dff8f');g.fillStyle=G;const h=256*(.06+.94*f);g.fillRect(-64,128-h,128,h);g.restore();g.fillStyle='#fff';g.beginPath();g.moveTo(14,-54);g.lineTo(-30,12);g.lineTo(-4,12);g.lineTo(-14,56);g.lineTo(30,-14);g.lineTo(4,-14);g.closePath();g.fill();g.fillStyle='#0d1720';rr(-22,-122,44,10,5);g.fill();g.restore();
+ g.textAlign='center';g.textBaseline='alphabetic';g.direction='rtl';const k=1+.10*Math.max(0,1-f*3)*(p<1?1:0)+.16*Math.max(0,Math.sin(Math.PI*cl((t-4.47)/.4)));g.save();g.translate(-95,28);g.scale(k,k);g.fillStyle=GOLD;g.font=F(170);g.fillText(dg(String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])).replace(/[۴۵۶]/g,c=>c),0,0);g.restore();g.fillStyle='#fff';g.font=F(62);g.font=F(54);g.fillText('ځلــه چارج',-95,112);WT='Asal';g.restore();}
+function tons(t){const a=19.9,z=24.9;if(t<a||t>z)return;const o=out((t-a)/.3)*sm((z-t)/.3),n=Math.round(10*sm((t-a-.1)/1.0));g.save();g.globalAlpha=o;g.translate(540,270);g.scale(.68,.68);g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=34;g.fillStyle='rgba(10,16,24,.78)';rr(-390,-160,780,340,48);g.fill();g.shadowColor='transparent';g.textAlign='center';g.direction='rtl';g.fillStyle='#7fd4ff';g.font=F(150);const s1='نږدې '+dg(String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]))+' ټــنه';g.fillText(s1,0,0);g.fillStyle='#fff';g.font=F(66);g.font=F(56);g.fillText('هـوا په هره ثانیـــه کې',0,132);WT='Asal';g.restore();}
+// a drop of the wheel of three blades, used round the portrait
+function blades(r,a){for(let i=0;i<3;i++){g.save();g.rotate(a+i*2*Math.PI/3);const G=g.createLinearGradient(0,-r,0,0);G.addColorStop(0,'#fff');G.addColorStop(1,'#cfe0ea');g.fillStyle=G;g.beginPath();g.moveTo(-r*.05,0);g.bezierCurveTo(-r*.13,-r*.25,-r*.05,-r*.7,0,-r);g.bezierCurveTo(r*.045,-r*.7,r*.06,-r*.3,r*.05,0);g.closePath();g.fill();g.restore();}g.fillStyle='#fff';g.beginPath();g.arc(0,0,r*.10,0,7);g.fill();}
+const NAME=ME.name||'ستاسو نوم',USER=ME.user||'@username';
+function end(t){const a=93.95;if(t<a)return;const o=sm((t-a)/.45);g.save();g.globalAlpha=o;
+ {const G=g.createLinearGradient(0,0,0,H);G.addColorStop(0,'rgba(5,24,38,.78)');G.addColorStop(.5,'rgba(6,34,48,.62)');G.addColorStop(1,'rgba(3,14,24,.88)');g.fillStyle=G;g.fillRect(0,0,W,H);
+  // wind that keeps going by
+  g.lineCap='round';for(let i=0;i<26;i++){const y=60+i*71+20*Math.sin(i*7.1),v=.22+.18*((i*37%17)/17),x=((i*.371+t*v)%1.4-.2)*W*1.1,l=120+((i*53)%90)*2;const q=g.createLinearGradient(x,0,x+l,0);q.addColorStop(0,'rgba(150,225,255,0)');q.addColorStop(1,'rgba(150,225,255,.26)');g.strokeStyle=q;g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l/2,y-16*Math.sin(t*2+i),x+l,y);g.stroke();}}
+ // portrait
+ const p1=back((t-a-.15)/.6);g.save();g.translate(540,400);g.scale(p1,p1);{const an=t*1.1;const G=g.createConicGradient(an,0,0);for(const[s,k]of[[0,'#ffc93c'],[.33,'#25d3ee'],[.66,'#fe2c55'],[1,'#ffc93c']])G.addColorStop(s,k);g.strokeStyle=G;g.lineWidth=16;g.beginPath();g.arc(0,0,216,0,7);g.stroke();}
+ g.save();g.beginPath();g.arc(0,0,196,0,7);g.clip();if(av){const s=Math.max(392/av.width,392/av.height);g.drawImage(av,-av.width*s/2,-av.height*s/2,av.width*s,av.height*s);}else{const G=g.createLinearGradient(0,-196,0,196);G.addColorStop(0,'#1b8fc4');G.addColorStop(1,'#0b4a73');g.fillStyle=G;g.fillRect(-196,-196,392,392);g.save();g.translate(0,-22);g.fillStyle='#e6f0f5';g.beginPath();g.moveTo(-7,0);g.lineTo(7,0);g.lineTo(15,240);g.lineTo(-15,240);g.fill();blades(142,t*1.6);g.restore();}g.restore();g.restore();
+ // name
+ const p2=out((t-a-.45)/.45);g.save();g.globalAlpha=o*p2;g.translate(540,(1-p2)*40);g.direction='rtl';g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';let fs=92;g.font=F(fs);while(g.measureText(NAME).width>900){fs-=4;g.font=F(fs);}g.fillText(NAME,0,752);g.direction='ltr';g.fillStyle='#9fd8ec';g.font='600 48px PlexAr,sans-serif';g.fillText(USER,0,828);g.restore();
+ // follow
+ const pr=96.05,ds=t>pr+.10,p3=back((t-a-.7)/.5),ps=t<pr?1:t<pr+.12?1-.12*out((t-pr)/.10):.88+.12*back((t-pr-.12)/.35),pu=t<pr?1+.025*Math.sin((t-a)*7):1;g.save();g.translate(540,960);g.scale(Math.max(0,p3)*ps*pu,Math.max(0,p3)*ps*pu);
+ g.shadowColor=ds?'rgba(255,255,255,.20)':'rgba(254,44,85,.65)';g.shadowBlur=46;g.fillStyle=ds?'#f2f5f7':FL;rr(-250,-68,500,136,68);g.fill();g.shadowColor='transparent';g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.fillStyle=ds?'#0b2a3b':'#fff';g.font=F(64);
+ if(ds){const u=out((t-pr-.15)/.35);g.fillText('منـنه',-34,2);g.strokeStyle='#12b95a';g.lineWidth=15;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(112,4);if(u<.4)g.lineTo(112+22*u/.4,4+22*u/.4);else{g.lineTo(134,26);g.lineTo(134+48*(u-.4)/.6,26-52*(u-.4)/.6);}g.stroke();}else g.fillText('تعقیـــب +',0,2);g.restore();
+ if(t>pr){const u=(t-pr)/.7;if(u<1){g.save();g.translate(540,960);g.globalAlpha=o*(1-u);g.strokeStyle='#fff';g.lineWidth=8*(1-u);rr(-250-90*u,-68-60*u,500+180*u,136+120*u,68+60*u);g.stroke();for(let i=0;i<18;i++){const q=i/18*6.283,r=200+190*out(u);g.fillStyle=[GOLD,'#25d3ee',FL][i%3];g.beginPath();g.arc(Math.cos(q)*r*1.25,Math.sin(q)*r*.75,11*(1-u),0,7);g.fill();}g.restore();}}
+ {const u=sm((t-95.1)/.75),v=sm((t-96.55)/.6),x=540+130+420*(1-u)+420*v,y=1020+560*(1-u)+420*v,k=t>pr-.02&&t<pr+.2?.88:1;if(u>0&&v<1){g.save();g.globalAlpha=o;g.translate(x,y);g.rotate(-.35);g.scale(k*1.5,k*1.5);g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.fillStyle='#fff';g.beginPath();g.roundRect(-13,-52,26,84,13);g.roundRect(-13,10,86,72,24);g.fill();g.shadowColor='transparent';g.fillStyle='#25d3ee';g.beginPath();g.roundRect(-8,82,76,26,6);g.fill();g.strokeStyle='#c8d4dc';g.lineWidth=3;for(const q of[22,44])g.beginPath(),g.moveTo(q,14),g.lineTo(q,36),g.stroke();g.restore();}}
+ // comment
+ const p4=back((t-a-1.0)/.55);if(p4>0){g.save();g.translate(540,1330);g.scale(p4,p4);g.rotate(-.018);g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=40;g.shadowOffsetY=14;g.fillStyle='#ffd84d';g.beginPath();g.roundRect(-430,-215,860,420,56);g.fill();g.beginPath();g.moveTo(230,200);g.lineTo(335,285);g.lineTo(350,190);g.fill();g.shadowColor='transparent';g.direction='rtl';g.textAlign='center';g.textBaseline='alphabetic';
+  g.fillStyle='#3a2600';g.font=F(62);WT='Asal';g.font=F(62);g.fillText('ولې په ډېر تېـــز باد کې',0,-120);WT='Asal';g.font=F(62);g.fillText('ټوربیـــن درول کېږي؟',0,-18);
+  g.fillStyle='#fff';rr(-370,58,740,108,54);g.fill();WT='Asal';const S='ځواب دې په کمنـــټ کې ولیکه',n=Math.floor(S.length*sm((t-95.6)/2.0));g.fillStyle='#0d7a4e';g.font=F(48);g.textAlign='right';g.fillText(S.slice(0,n),335,130);if((t*2.2|0)%2===0){const x=335-g.measureText(S.slice(0,n)).width-12;g.fillRect(x,82,5,60);}WT='Asal';g.restore();}
+ g.restore();}
+const S=(l,i)=>T0(l)[i];window.draw=t=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);const k=Math.round(t*30),A=AN[k]||{o:{},n:{}};if(t<93.95)drawLabels(g,W,H,t,(p,node)=>{const i=LAB.findIndex(l=>l[3]===p&&l[2]===node&&t>=l[0]&&t<=l[1]);const q=A.o[i];return q||null;},A.n);
+ phone(t);tons(t);
+ title(t,S(2,0).s-.12,S(2,2).s-.02,[['لومړی',3],['راز',0]],430,{num:'۱'});title(t,S(4,0).s-.12,S(4,2).s-.02,[['دویم',3],['راز',0]],430,{num:'۲',col:['#d9f6ff','#5fd0ff','#1f9fe8']});title(t,S(5,0).s-.12,S(5,2).s-.02,[['دریم',3],['راز',0]],430,{num:'۳',col:['#e0ffd9','#74ea7a','#27b85a']});
+ title(t,S(7,7).s-.1,S(8,0).s-.1,[['څه',0],['وکړو؟',2]],1230,{s:112,L:170});
+ title(t,S(14,13).s-.1,S(14,14).s-.05,[['ولې؟',2]],520,{s:168,L:260,col:['#fff','#ffd2da','#fe5a78']});
+ if(t<93.95)caption(t);WT='Asal';end(t);};
+window.png=t=>{draw(t);return new Promise(r=>c.toBlob(b=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b);},'image/png'));};window.ok=1;
+</script>

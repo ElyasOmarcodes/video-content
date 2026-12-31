@@ -90,7 +90,7 @@ export async function buildWorld(scene,{q=1}={}){
      for(const s of[-1,1])for(const z of[-1.8,1.8]){b(s*4.6-.05,s*4.6+.05,3.0,4.0,z-.45,z+.45,'glass');b(s*4.45-.05,s*4.45+.05,.8,1.8,z-.45,z+.45,'glass');}
      b(-4.7,4.7,2.35,2.5,3.7,5.0,'wood');b(-4.7,4.7,3.3,3.4,4.92,5.0,'wood');for(let i=0;i<24;i++)b(-4.6+i*.4,-4.52+i*.4,2.5,3.3,4.93,4.98,'wood');for(let i=0;i<9;i++){const q=new T.SphereGeometry(.17,6,5);q.translate(-4+i,3.45,5);put('fl',q);}
      const out={};for(const k in B)out[k]=M.merge(B[k]);return out;})();
-   const mats={white,dark,roof,stone,glass,wood,fl:airy(new T.MeshStandardMaterial({color:0xd8203a,roughness:.7}))};
+   glass.name='houseGlass';glass.emissive=new T.Color(1.,.55,.16);glass.emissiveIntensity=0;const mats={white,dark,roof,stone,glass,wood,fl:airy(new T.MeshStandardMaterial({color:0xd8203a,roughness:.7}))};
    const ch=(x,z,ry,k=1)=>{const G=new T.Group();G.position.set(x,Math.max(H(x-4,z),H(x+4,z),H(x,z-4),H(x,z+4))-.15,z);G.rotation.y=ry;G.scale.setScalar(k);scene.add(G);for(const m in kit){const o=new T.Mesh(kit[m],mats[m]);o.castShadow=o.receiveShadow=true;G.add(o);}};
    W.chalet=ch;
    W.bench=(x,z,ry)=>{const G=new T.Group();G.position.set(x,H(x,z),z);G.rotation.y=ry;scene.add(G);const B=(a,b,c,d,e,f)=>{const o=new T.Mesh(new T.BoxGeometry(b-a,d-c,f-e),wood);o.position.set((a+b)/2,(c+d)/2,(e+f)/2);o.castShadow=o.receiveShadow=true;G.add(o);};for(let i=0;i<4;i++)B(-.85,.85,.43,.47,-.2+i*.11,-.105+i*.11);for(let i=0;i<3;i++)B(-.85,.85,.58+i*.13,.68+i*.13,-.27-i*.02,-.235-i*.02);for(const s of[-.65,.65]){B(s-.04,s+.04,0,.43,-.16,-.08);B(s-.04,s+.04,0,.43,.12,.2);B(s-.04,s+.04,.4,.95,-.24,-.2);}};

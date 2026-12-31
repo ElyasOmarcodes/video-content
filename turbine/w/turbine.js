@@ -126,10 +126,10 @@ export function buildTurbine({lod=1}={}){
    mesh(shell(fine.map(s=>sec(s,0)),fine.map(s=>sec(s,.045)),{open0:.80,cy0:0}),m.cover,nac);
    for(let i=0;i<3;i++){}
    // roof: hatch, wind vane, cup anemometer, light
-   const rf=(x)=>1.325-(x>1.2?(x-1.2)*.028:0);mesh(box(1.5,2.4,rf(2)-.02,rf(2)+.035,-.45,.45,.02),m.gel,nac);
+   const roof0=nac.children.length;const rf=(x)=>1.325-(x>1.2?(x-1.2)*.028:0);mesh(box(1.5,2.4,rf(2)-.02,rf(2)+.035,-.45,.45,.02),m.gel,nac);
    const mast=(x,z,h)=>mesh(at(ring(0,h,0,.018,.002,16),x,rf(x)-.05,z,0,0,Math.PI/2),m.grey,nac);mast(4.3,-.35,.75);mast(4.3,.35,.75);mesh(at(ring(-.36,.36,0,.015,.002,14),4.3,rf(4.3)+.25,0,0,Math.PI/2,0),m.grey,nac);
    const cup=new T.Group();cup.position.set(4.3,rf(4.3)+.72,.35);nac.add(cup);const K=[];for(let i=0;i<3;i++){const a=i*TAU/3;const s=new T.SphereGeometry(.045,18,10,0,TAU,0,Math.PI/2);s.rotateX(Math.PI/2);s.rotateY(a);s.translate(.15*Math.cos(a),0,-.15*Math.sin(a));K.push(s.index?s:s);const r=ring(0,.15,0,.006,.001,8);r.rotateY(a);K.push(r);}mesh(merge(K),metal({color:0x1c1f22,metal:.1,rough:.5,side:T.DoubleSide}),cup);A.push((a,w)=>{cup.rotation.y=-(w||0);});
-   const vane=new T.Group();vane.position.set(4.3,rf(4.3)+.74,-.35);nac.add(vane);mesh(merge([ring(-.20,.16,0,.008,.001,8),box(.10,.32,-.075,.075,-.003,.003,.001),ring(-.25,-.20,0,.02,.004,12)]),m.black,vane);A.push((a,w)=>{vane.rotation.y=.06*Math.sin((w||0)*.21);});}
+   const vane=new T.Group();vane.position.set(4.3,rf(4.3)+.74,-.35);nac.add(vane);mesh(merge([ring(-.20,.16,0,.008,.001,8),box(.10,.32,-.075,.075,-.003,.003,.001),ring(-.25,-.20,0,.02,.004,12)]),m.black,vane);A.push((a,w)=>{vane.rotation.y=.06*Math.sin((w||0)*.21);});nac.userData.roof=nac.children.slice(roof0);}
   // ---------- tower: tapered steel tube, flanges, door, ladder
   {const H=DIM.TOWER-1.45,P=[[0,1.62],[.02,1.62],[H-.12,.95],[H-.12,1.0],[H,1.0],[H,.80],[H-.12,.80],[H-.12,.925],[0,1.595]],g=turn(P.map(([x,r])=>[x,r]),96);const t=at(g,0,0,0,0,0,Math.PI/2);mesh(t,m.tower,T0);
    const rr=y=>1.62-(1.62-.95)*y/H;for(const y of[H*.34,H*.68])mesh(at(ring(-.006,.006,rr(y)-.01,rr(y)+.004,.001,96),0,y,0,0,0,Math.PI/2),m.tower,T0);
