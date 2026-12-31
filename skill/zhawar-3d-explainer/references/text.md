@@ -2,7 +2,7 @@
 
 ## How it is written
 - Spoken, simple words; short sentences; one idea each. If a child would ask "what is that?", explain or replace the word.
-- Compare the hard thing with something from daily life, then show both (gearbox = bicycle).
+- Compare the hard thing with something from daily life, then show both (gears = bicycle, voltage = water pressure, heart = two pumps).
 - Show the problem first, then the solution, then its name.
 - Three "secrets" or steps work well. Longer than 60 seconds; about 100 seconds was right for the first film.
 - Numbers: few, rounded, and true. "About" where it is an estimate.

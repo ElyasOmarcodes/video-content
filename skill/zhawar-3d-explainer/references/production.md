@@ -1,6 +1,10 @@
 # Production
 
-Working example: `example/code` (wind turbine film, 101 s, 1080x1920, 30 fps, three.js 0.170). It is made for one machine: take over the tools, write the new machine and film anew.
+`example/code` holds the first film (wind turbine, 101 s, 1080x1920, 30 fps, three.js 0.170). Reuse the tools for any topic; write the subject, the world and the film file anew. Do not bend a new topic to fit the turbine.
+
+| Reusable for every topic | Only when the topic needs it | Turbine only: replace |
+|---|---|---|
+| `core.js`, `shot.html`, `over.html`, `ovl.js`, `looks.js`, `look.sh`, `farm.py`, `worker.py`, `vo2/`, `mix2.py`, `build2.sh`, `scripts/scenecheck.js` | `world.js` (mountain land), `mech.js` (gears, bearings, cut faces), `props.js` | `turbine.js`, `film2.js`, `labels2.js`, word lists `KS` and `KEY` in `over.html`, frame counts and lengths in `build2.sh`, `mix2.py`, `vo2/build.py` |
 
 Set up: `example/code/setup.sh` copies it into a work folder and fetches three.js and free (CC0) sky and textures. Needs node with playwright, python with opencv and numpy, ffmpeg.
 
@@ -9,7 +13,7 @@ Set up: `example/code/setup.sh` copies it into a work folder and fetches three.j
 | light, camera rig, sampling | `w/core.js`, `w/stage.js`, `w/shot.html` |
 | landscape, houses, trees (`gd` = ground as drawn, `site` = is this place free?) | `w/world.js`; from real relief: `dem.py`, `relief.py`, `bake.py` |
 | gears, bearings, cut faces | `w/mech.js` |
-| the machine | `w/turbine.js` |
+| the subject (here a turbine) | `w/turbine.js` |
 | camera path, speeds, cuts, events | `w/film2.js`; extra objects `w/props.js` |
 | labels, captions, end card | `w/labels2.js`, `w/over.html`, drawn by `ovl.js` as transparent PNGs |
 | stills | `look.sh NAME "t,t" "t,t"` |

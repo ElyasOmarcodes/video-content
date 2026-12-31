@@ -4,13 +4,15 @@ The secret of TikTok content is the start: something so interesting that the vie
 
 ## Find it
 From the research list the points that make a person say "really?". Look for:
-| Kind | Example (wind turbine) |
+| Kind | Examples of the form (check the facts of your own topic) |
 |---|---|
-| a question they cannot answer but have wondered about | such thin blades: how does a light wind turn them? |
+| a question they have wondered about but cannot answer | such thin blades: how does a light wind turn them? / why does a ship of steel not sink? |
 | a number that hits everyday life | one single turn charges your phone about 30 times |
-| something that seems impossible or contradictory | the stronger the storm, the sooner the turbine is stopped |
-| a hidden thing nobody sees | what is inside that small house at the top? |
-| a mistake most people believe | "the blades turn fast": only 22 times a minute |
+| something that seems impossible or contradictory | the stronger the storm, the sooner the wind turbine is stopped |
+| a hidden thing nobody sees | what is behind this wall, under this floor, inside this box? |
+| a mistake most people believe | "everyone thinks ... but" |
+| a danger or a near failure | if this one small part is missing, the whole thing falls |
+| a person facing a problem | they had no water on this hill. What they built still runs |
 
 ## Offer it
 Give about 5 numbered hooks. For each: the spoken line, the first picture, and why it holds. Mark your favourite and say why in one sentence. The user picks, mixes or brings their own. Wait.
