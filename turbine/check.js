@@ -1,0 +1,2 @@
+// does everything stand on the ground? nothing may float, sink, or run through something else
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://127.0.0.1:8123/shot.html?w=90&h=160&q=1&go=0');await p.waitForFunction('window.done',null,{timeout:100000});console.log(JSON.stringify(await p.evaluate('check()')));await b.close();})()

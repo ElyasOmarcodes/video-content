@@ -4,7 +4,7 @@ const V=(x,y,z)=>new T.Vector3(x,y,z),TAU=2*Math.PI,cl=(x,a=0,b=1)=>Math.min(b,M
 export const LEN=101;
 export let CUTZ=.0163;export const BIKE=[-43.1,38.4,3.72];// place of the bicycle and its heading
 // camera runs. [time,[position],[target],fov,light radius,aperture,focus]. x is down the wind, +z the sunny side
-const K=(bL,vH)=>[
+const K=(bL,gd)=>[
  [0,[-49.6,1.05,43.4],[-13,15,10],64,34,0,20],[2.0,[-47.5,2.4,43],[-6,29,4],63,38,0,40],[4.2,[-46.5,6,43],[-3,36,3],62,40,0,40],[6.0,[-49,16,36],[-3,43,1],58,40,0,40],
  [7.3,[-40,42,-6],[-3,50,0],50,36,0,40],[8.4,[-14,51,-41],[-3,50.5,0],44,34,0,40],[9.6,[-3.6,51.6,-46],[-2.6,51,0],40,34,0,40],[10.8,[-19,50,-50],[-2.6,50,0],46,34,0,40],
  [12.8,[-58,49,-36],[-2.6,50,0],54,36,0,60],[15.6,[-92,50,-5],[-2,50,0],52,38,0,90],[18.2,[-95,52,6],[-2,50,0],52,38,0,90],
@@ -23,7 +23,7 @@ const K=(bL,vH)=>[
  [78.4,[2.78,51.16,-1.62],[3.36,50.66,-.06],37,1.7,.002,1.8],[82.6,[2.95,51.02,-1.50],[3.46,50.66,-.08],36,1.7,.002,1.7],
  [83.5,[5.2,50.2,-7.0],[.5,48.2,0],43,6,.0,8],[84.3,[3.4,40.5,-11.4],[0,38.0,0],46,9,.0,11],
  // on to the village and back
- [85.2,[-4,vH+13,-274],[42,vH+10,-352],48,60,0,100],[86.6,[8,vH+9,-292],[44,vH+11,-354],46,50,0,90],
+ [85.2,[72,gd(72,-452)+15,-452],[37,gd(26,-345)+11,-345],54,85,0,110],[86.6,[62,gd(62,-446)+11,-446],[36,gd(24,-345)+13,-345],50,80,0,100],[86.95,[10,gd(10,-330)+45,-330],[8,10,-120],56,60,0,100],
  [87.5,[-60,20,58],[2,36,-10],58,46,0,60],[90.0,[-66,34,62],[1,43,-6],55,48,0,60],[93.0,[-72,40,66],[1,44,-8],54,50,0,60],[101,[-76,42,70],[1,44,-8],54,50,0,60]];
 const FAST=[[51.9,52.9],[57.0,58.1],[84.4,85.2],[86.7,87.5]];
 // speed of the rotor, turns a second. .3682 is the true 22.09 a minute
@@ -32,7 +32,7 @@ const TH=(()=>{const n=LEN*240,A=new Float64Array(n+1);let j=0;for(let i=0;i<n;i
 export {TH};
 export async function film(f,{q,W,H:HH}){
   const S=await setup(f,{q,W,H:HH}),tb=S.tb,c=tb.cut,w=S.world,st=streams(tb.rotor),scene=S.scene;
-  let k=0;for(const[x,z,a]of[[118,-330,.3],[140,-352,-.4],[162,-338,.9],[104,-362,.1],[130,-386,1.2],[158,-377,-.2],[186,-362,.5],[182,-398,-.7],[92,-398,.8],[212,-338,.2],[205,-420,1.],[150,-418,.4],[118,-424,-.5],[232,-380,.7]])w.chalet(x-105,z,a,.9+.05*(k++%4));
+  let k=0;for(const[x,z,a]of[[118,-330,.3],[140,-352,-.4],[162,-338,.9],[104,-362,.1],[130,-386,1.2],[158,-377,-.2],[186,-362,.5],[182,-398,-.7],[92,-398,.8],[212,-338,.2],[205,-420,1.],[150,-418,.4],[118,-424,-.5],[232,-380,.7]]){const K=.9+.05*(k++%4);let ok=0;for(let n=0;n<900&&!ok;n++){const R=n*.12,g=n*2.4,X=x-105+R*Math.cos(g),Z=z+R*Math.sin(g);if(Math.hypot(X-67,Z+450)>62&&w.site(X,Z,a,K)){w.chalet(X,Z,a,K);ok=1;}}}
   // copper lights up where a pole of the turning part passes; the turning part shows its two kinds of poles
   const U={hs:{value:0},cI:{value:0},mI:{value:0},cT:{value:0},cJ:{value:0}},HS=tb.DIM.HS;
   const patch=(m,code,key)=>{const o=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{o(s,r);Object.assign(s.uniforms,U);s.fragmentShader='uniform float hs,cI,mI,cT,cJ;\n'+s.fragmentShader.replace('#include <aomap_fragment>',code+'\n#include <aomap_fragment>');};m.customProgramCacheKey=()=>key;};
@@ -44,9 +44,9 @@ export async function film(f,{q,W,H:HH}){
   const dsc=P.disc(tb.rotor),ar=P.air(scene),ms=P.measure(tb.rotor);ar.o.position.y=50.12;
   const AR=[0,1,2].map(()=>P.arrow(scene,0xffa21a,.62)),push=P.arrow(tb.rotor,0x35e06a,.045);
   const pl=P.plane(scene);
-  const bk=P.bicycle(scene),by=w.H(BIKE[0],BIKE[1]);bk.G.position.set(BIKE[0],by+.05,BIKE[1]);bk.G.rotation.y=BIKE[2];bk.G.updateMatrixWorld(true);
+  const bk=P.bicycle(scene),sB=Math.sin(BIKE[2]),cB=Math.cos(BIKE[2]),wf=w.gd(BIKE[0]+.6*sB,BIKE[1]+.6*cB),wr=w.gd(BIKE[0]-.43*sB,BIKE[1]-.43*cB),by=wr+(wf-wr)*.43/1.03;bk.G.position.set(BIKE[0],by-.012,BIKE[1]);bk.G.rotation.set(-Math.atan2(wf-wr,1.03),BIKE[2],0,'YXZ');bk.G.updateMatrixWorld(true);
   const bL=(x,y,z)=>bk.G.localToWorld(V(x,y,z)).toArray();
-  const vH=w.H(45,-352),KS=K(bL,vH),big=[1e4,1e4,1e4],inn=t=>t>42.2&&t<84.6&&!(t>=52.35&&t<57.5);const fill=new T.DirectionalLight(0xdfeaff,0);scene.add(fill,fill.target);
+  const KS=K(bL,w.gd),big=[1e4,1e4,1e4],inn=t=>t>42.2&&t<84.6&&!(t>=52.35&&t<57.5);const fill=new T.DirectionalLight(0xdfeaff,0);scene.add(fill,fill.target);
   const base={...f.look};
   const pose=(t,tc=t)=>{const z=path(KS,t),nx=Math.sin(t*.9)*.6+Math.sin(t*2.1+1)*.3,ny=Math.sin(t*1.13+2)*.6+Math.sin(t*2.6)*.25,d=Math.hypot(...z.p.map((v,i)=>v-z.a[i]))*.0006;
     S.look([z.p[0],z.p[1]+ny*d,z.p[2]],[z.a[0]+nx*d*1.2,z.a[1],z.a[2]],z.fov);S.rig3(z.R);S.z=z;S.t=t;const th=TH(t);
@@ -73,8 +73,8 @@ export async function film(f,{q,W,H:HH}){
     const e=sm(72.4,73.7,t);t>72.3&&t<84.7?c.E.a([2.6,-2,-2],[2.6+2.1*e,3,HS[1]+CUTZ]):c.E.off();c.E.u.cGlow.value=sm(72.4,72.7,t)*(1-sm(73.7,74.2,t));
     const j=sm(83.0,84.3,t);t>82.9&&t<84.75?c.T.a([-3,48.3-26*j,-4],[3,48.75,.0]):c.T.off();
     U.cT.value=t;U.hs.value=angles(th).hs;U.mI.value=sm(73.4,74.4,t)*(1-sm(82.8,83.4,t));U.cI.value=(.35*sm(75.0,75.9,t)+1.9*sm(79.4,80.4,t))*(1-sm(82.7,83.3,t));U.cJ.value=sm(82.8,83.6,t);
-    const du=sm(84.6,85.3,t)*(1-sm(86.7,87.3,t)),gl=t>84.6&&t<87.4?5.5*sm(85.35,85.9,t)*(1-sm(86.8,87.2,t)):0;fill.position.copy(S.cam.position).add(V(0,1.5,0));fill.target.position.copy(S.at);fill.target.updateMatrixWorld();fill.intensity=1.5*(inn(t)?sm(42.4,43.4,t)*(1-sm(83.4,84.4,t)):0);glass.forEach(a=>a.emissiveIntensity=gl);
+    const du=sm(84.6,85.3,t)*(1-sm(86.7,87.3,t)),gl=t>84.6&&t<87.4?5.5*sm(85.35,85.9,t)*(1-sm(86.8,87.2,t)):0;fill.position.copy(S.cam.position).add(V(0,1.5,0));fill.target.position.copy(S.at);fill.target.updateMatrixWorld();fill.intensity=1.5*(inn(t)?sm(42.4,43.4,t)*(1-sm(83.4,84.4,t)):0)+1.3*du;glass.forEach(a=>a.emissiveIntensity=gl);
     f.look.exposure=(1+.10*sm(42,44,t)*(1-sm(83,85,t)))*(1-.42*sto)*(1-.50*du);f.look.sat=base.sat*(1-.38*sto);f.look.tint=[1-.10*sto-.12*du,1-.03*sto-.05*du,1+.05*sto+.14*du];f.look.bloom=.22;f.look.vig=.24+.25*sto;f.look.grain=.010;scene.environmentIntensity=.85+.2*(inn(t)?1:0);
     S.pose(th,t);};
-  const proj=(p,node)=>{let v;if(node==='measure')v=tb.rotor.localToWorld(V(-1.6,13,0));else if(node==='up'||node==='down'){let b=node==='up'?9:-9,Q=0;for(let i=0;i<3;i++){const q=TH(S.t)+i*TAU/3,z=Math.sin(q);if(node==='up'?z<b:z>b){b=z;Q=q;}}v=V(-4.2,50.12+13*Math.cos(Q),13*Math.sin(Q));}else if(!node||!p)return null;else{v=V(...p);node.localToWorld(v);}const d=v.distanceTo(S.cam.position);v.project(S.cam);return[(v.x*.5+.5),(.5-v.y*.5),d,v.z<1];};
+  S.check=()=>{const h=w.houses,o=[];const low=[];for(let t=0;t<LEN;t+=.1){const p=path(KS,t).p,c=p[1]-w.gd(p[0],p[2]);if(c<.35)low.push(t.toFixed(1)+':'+c.toFixed(1));}if(low.length)o.push('camera under ground '+low.join(' '));h.forEach((a,i)=>{const gap=a.base-a.lo;if(gap>0)o.push('floats '+i+' '+gap.toFixed(2));if(a.hi-a.y0>1.6)o.push('buried '+i);h.slice(i+1).forEach(b=>{if(Math.hypot(a.x-b.x,a.z-b.z)<13)o.push('overlap '+i);});w.trees.forEach(t=>{if(Math.hypot(a.x-t[0],a.z-t[1])<6)o.push('tree in house '+i);});});return{houses:h.length,problems:o,h:h.map(a=>[a.x,a.z,a.lo,a.hi].map(v=>+v.toFixed(1)))};};const proj=(p,node)=>{let v;if(node==='measure')v=tb.rotor.localToWorld(V(-1.6,13,0));else if(node==='up'||node==='down'){let b=node==='up'?9:-9,Q=0;for(let i=0;i<3;i++){const q=TH(S.t)+i*TAU/3,z=Math.sin(q);if(node==='up'?z<b:z>b){b=z;Q=q;}}v=V(-4.2,50.12+13*Math.cos(Q),13*Math.sin(Q));}else if(!node||!p)return null;else{v=V(...p);node.localToWorld(v);}const d=v.distanceTo(S.cam.position);v.project(S.cam);return[(v.x*.5+.5),(.5-v.y*.5),d,v.z<1];};
   return{S,pose,proj,tb,TH,bike:bk,plane:pl,sh:t=>FAST.reduce((m,[a,b])=>Math.max(m,.5*sm(a,a+.15,t)*(1-sm(b-.15,b,t))),0)};}
