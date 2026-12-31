@@ -27,6 +27,7 @@ with sync_playwright() as p:
             g.goto(f'http://127.0.0.1:8123/shot.html?s={s}&w={W}&h={H}&n={q}'); g.wait_for_function('window.done',timeout=240000); L=g.evaluate('window.len'); N=round(L*30); a,z=(map(int,rng.split('-')) if rng else (0,N)); print(s,'gpu',g.evaluate("(()=>{const x=document.createElement('canvas').getContext('webgl2'),e=x.getExtension('WEBGL_debug_renderer_info');return x.getParameter(e.UNMASKED_RENDERER_WEBGL)})()"),'load',round(time.time()-t,1),flush=True); d=f'/tmp/fr/{s}'; os.makedirs(d,exist_ok=True); t=time.time(); c=0
             for i in range(a+k,z,n):
                 open(f'{d}/{i:05d}.jpg','wb').write(base64.b64decode(g.evaluate(f'window.frame({i}/30,.96)'))); c+=1
+                if k==0 and c%max(1,((z-a)//n)//20)==0: print('PROGRESS',s,round(100*c/((z-a)/n)),'%',flush=True)
             print(s,'part',k,c,'frames',round((time.time()-t)/max(c,1)*1000),'ms',flush=True)
         except Exception as e: print('FAIL',s,str(e)[:400],flush=True)
         g.close()
