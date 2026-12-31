@@ -1,0 +1,15 @@
+<script type=importmap>{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script><script type=module>
+import * as TB from './turbine.js';import {toothOutline} from './mech.js';const TAU=2*Math.PI,{Z,MN,B,DIM}=TB;
+const P=(z,k,int)=>toothOutline(z,MN[k],B[k],{internal:!!int,flank:8}).map(v=>[v.x,v.y]),rot=(L,a,c)=>L.map(([x,y])=>[x*Math.cos(a)-y*Math.sin(a)+c[0],x*Math.sin(a)+y*Math.cos(a)+c[1]]);
+const ins=(p,L)=>{let r=false;for(let i=0,j=L.length-1;i<L.length;j=i++){const[a,b]=L[i],[c,d]=L[j];if((b>p[1])!==(d>p[1])&&p[0]<(c-a)*(p[1]-b)/(d-b)+a)r=!r;}return r;},dist=(p,L)=>{let m=9;for(let i=0,j=L.length-1;i<L.length;j=i++){const[a,b]=L[i],[c,d]=L[j],u=c-a,v=d-b,t=Math.max(0,Math.min(1,((p[0]-a)*u+(p[1]-b)*v)/(u*u+v*v||1)));m=Math.min(m,Math.hypot(p[0]-a-u*t,p[1]-b-v*t));}return m;};
+const near=(L,c,r)=>L.filter(p=>Math.hypot(p[0]-c[0],p[1]-c[1])<r);
+// returns [deepest overlap, smallest gap] in mm
+function pair(A,B_,contact,R,internal){let ov=0,gap=9;for(const[X,Y,s]of[[A,B_,0],[B_,A,1]])for(const p of near(X,contact,R)){const q=ins(p,Y),bad=internal?(s===0?!q:q):q,d=dist(p,Y);if(bad)ov=Math.max(ov,d);else gap=Math.min(gap,d);}return[ov*1e3,gap*1e3];}
+const G={r:P(99,'ps',1),p:P(39,'ps'),s:P(21,'ps'),lg:P(82,'ls'),lp:P(23,'ls'),hg:P(88,'hs'),hp:P(22,'hs')},W={};const acc=(k,v)=>{W[k]??=[0,9,0];W[k][0]=Math.max(W[k][0],v[0]);W[k][1]=Math.min(W[k][1],v[1]);W[k][2]=Math.max(W[k][2],v[1]);};
+const prR=99*MN.ps/Math.cos(B.ps)/2,u=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
+for(let i=0;i<60;i++){const th=i*.0137+i*i*.0031,a=TB.angles(th);for(let k=0;k<3;k++){const f=th+k*TAU/3,c=u(f,DIM.aP),pl=rot(G.p,a.planet[k],c);
+ acc('planet-ring',pair(pl,rot(G.r,TB.ringPhase,[0,0]),u(f,prR),.06,true));acc('planet-sun',pair(pl,rot(G.s,a.sun,[0,0]),u(f,21*MN.ps/Math.cos(B.ps)/2),.05));}
+ const s=u(Math.atan2(DIM.IM[1],DIM.IM[0]),82*MN.ls/Math.cos(B.ls)/2),d=[DIM.HS[0]-DIM.IM[0],DIM.HS[1]-DIM.IM[1]],h=88*MN.hs/Math.cos(B.hs)/2/Math.hypot(...d);
+ acc('82-23',pair(rot(G.lp,a.im,DIM.IM),rot(G.lg,a.ls,[0,0]),s,.045));acc('88-22',pair(rot(G.hp,a.hs,DIM.HS),rot(G.hg,a.im,DIM.IM),[DIM.IM[0]+d[0]*h,DIM.IM[1]+d[1]*h],.03));}
+const a0=TB.angles(0),a1=TB.angles(TAU);window.res=JSON.stringify({W,ratio:(a1.hs-a0.hs)/TAU,sun:(a1.sun-a0.sun)/TAU,rpm:22.09*(a1.hs-a0.hs)/TAU,gear2:Math.hypot(...DIM.HS)});
+</script>

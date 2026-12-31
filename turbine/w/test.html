@@ -1,0 +1,9 @@
+<!doctype html><body style="margin:0;background:#000"><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+<script type=module>
+import {T,Film,Rig} from './core.js';import {setup} from './stage.js';
+const q=new URLSearchParams(location.search),W=+q.get('w')||540,H=+q.get('h')||960,f=new Film(W,H,document.getElementById('c'));
+const S=await setup(f,{q:+(q.get('q')||.35),W,H,world:!q.get('nw')});new Function('S','T',q.get('js')||'')(S,T);
+const L=(q.get('p')||'-46,2,40,0,30,0').split(',').map(Number);S.look(L.slice(0,3),L.slice(3),+q.get('fov')||38);S.rig3(+q.get('r')||60);S.pose(+q.get('th')||0,+q.get('tm')||0);
+const n=+q.get('n')||4,t0=performance.now();f.frame(S.scene,S.cam,{n,aperture:+(q.get('ap')||0),focus:+(q.get('fo')||50),set:(i,m)=>S.rig.set(i,m)});f.r.getContext().finish();window.ms=Math.round(performance.now()-t0);window.done=1;
+</script>

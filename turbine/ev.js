@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://127.0.0.1:8123/mesh.html');await p.waitForFunction('window.res',null,{timeout:60000});console.log(await p.evaluate('window.res'));await b.close();})()

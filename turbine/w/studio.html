@@ -1,0 +1,11 @@
+<!doctype html><body style="margin:0;background:#000"><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+<script type=module>
+import {T,Film,Rig,env} from './core.js';import * as TB from './turbine.js';
+const q=new URLSearchParams(location.search),W=+q.get('w')||700,H=+q.get('h')||900,f=new Film(W,H,document.getElementById('c')),s=new T.Scene(),c=new T.PerspectiveCamera(+q.get('fov')||35,W/H,.05,500);
+const e=await env(f,'hdr/studio_small_09.hdr');s.environment=e.env;s.environmentIntensity=.8;s.userData.clear=0x30363c;
+const t=TB.buildTurbine();s.add(t.root);
+const L=(q.get('p')||'2,51,6,0,50,0').split(',').map(Number),V=new Function('t',q.get('js')||'');V(t);t.set(+q.get('th')||0);t.root.updateMatrixWorld(true);t.sync();c.position.set(...L.slice(0,3));c.lookAt(...L.slice(3));
+const rig=new Rig(s),R=+q.get('r')||3.5,to=L.slice(3);rig.key({pos:[to[0]-4,to[1]+7,to[2]+7],to,power:3,r:.8,size:R,map:2048,far:40});rig.sky({power:1.1,size:R,to,map:1024});
+const n=+q.get('n')||6,t0=performance.now();f.look.grain=0;f.frame(s,c,{n,set:(i,m)=>rig.set(i,m)});f.r.getContext().finish();window.ms=Math.round(performance.now()-t0)+' tris '+f.r.info.render.triangles;window.done=1;
+</script>
