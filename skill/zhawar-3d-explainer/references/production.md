@@ -26,3 +26,13 @@ Order: facts -> hook -> text -> voice (3 takes, choose by check) -> word times -
 - Voice: see `profile/profile.json`; ask for 3 takes in one go. Music: calm instrumental bed under the voice.
 - Kaggle: at most 2 GPU jobs at once, private; do not upload voice, script, photos or font.
 - Not included: the user's voice recordings, music and sound effects (add your own to `vo2/` and `snd/raw/`).
+
+## Where to render (decided by the user)
+1. Kaggle GPU, if connected and with hours left. 30 free hours a week, back on Saturday 00:00 UTC. The first film's final render took 27 minutes of GPU, so waste none on tests.
+2. Otherwise: the processor of the session, however long it takes. Do not rent a GPU and do not ask about it again.
+
+On the processor (4 cores, measured on two frames of the turbine film): about 9 to 32 s per 1080x1920 frame at 1 sample, and time grows with the samples. So, before starting:
+- design for it: fewer trees and grass, less glass, still or slow backgrounds, render each frame at 2-3 samples; compare one still with the GPU look
+- time a few frames from different scenes and tell the user the resulting total
+- render in small numbered parts that can resume; keep finished parts safe, because a temporary session can end
+- report percent; stills, checks and letters always run on the processor anyway
