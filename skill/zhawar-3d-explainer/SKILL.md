@@ -27,6 +27,7 @@ The start decides whether the film is watched. **Read `references/hook.md`.** Fi
    If it is approved unchanged, run `learn.py` with the same file twice, so the approved words are remembered.
 4. If it comes back edited: use the user's version word for word, run `scripts/learn.py draft.txt returned.txt "topic"`, tell the user in two or three lines what you learned, and turn marks that repeat into a rule in `references/text.md`. A changed number or fact that is now wrong: say so before the voice is made.
 5. No voice, no render before approval.
+6. The approved text is for the voice. Make the text for the screen from it with `scripts/caption_text.py` (`references/text.md`, "Two texts").
 
 ## 4. Scenes
 **Read `references/scenes.md`** (nothing floats, camera above ground, how to show one part: lift out, ghost, take apart) and `references/look.md` (camera, letters, sharpness, end card).
