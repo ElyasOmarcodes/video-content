@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+<script type=module>
+import {T,Film} from './core.js';import {film,LEN} from './film.js';
+const q=new URLSearchParams(location.search),W=+(q.get('w')||540),H=+(q.get('h')||960),N=+(q.get('n')||8),f=new Film(W,H,document.getElementById('c'),+(q.get('ss')||1));f.clamp=9;const cam=new T.PerspectiveCamera(45,W/H,.03,400),D=await film(f,cam);
+window.T=T;window.len=LEN;window.D=D;window.go=(t,n=N)=>D.render(t,n);window.frame=async(t,qu=.95,n=N)=>{go(t,n);return document.getElementById('c').toDataURL('image/jpeg',qu).split(',')[1];};window.done=1;
+</script>

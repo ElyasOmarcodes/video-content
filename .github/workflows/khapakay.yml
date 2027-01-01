@@ -1,0 +1,63 @@
+name: khapakay film
+on:
+  push:
+    paths: ['khapakay/go.txt']
+permissions:
+  contents: read
+  actions: read
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        j: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "khapakay\nlibrary", fetch-depth: 1}
+      - name: browser
+        run: |
+          mkdir -p $HOME/pw && cd $HOME/pw && npm init -y >/dev/null && npm i playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
+      - name: frames
+        working-directory: khapakay
+        run: |
+          cat assets/a.* | tar xJ -C w; cp ../library/hero/hero.* w/; read A B N < go.txt; nproc
+          (python3 -m http.server 8131 --bind 127.0.0.1 --directory w >/dev/null 2>&1 &); sleep 1; export NODE_PATH=$HOME/pw/node_modules
+          for k in 0 1 2; do (for try in 1 2 3; do timeout 285m node cpu.js $((k*10+${{ matrix.j }})) 30 $A $B $N && break; done) & done; wait; ls frames | wc -l
+      - uses: actions/download-artifact@v4
+        if: always()
+        with: {name: runkey, path: khapakay}
+      - name: seal
+        if: always()
+        working-directory: khapakay
+        run: |
+          mkdir -p p; openssl rand -hex 32 > k; tar cf - -C frames --exclude='*.part' . | openssl enc -aes-256-ctr -pbkdf2 -pass file:k > p/part.bin
+          openssl pkeyutl -encrypt -pubin -inkey <(openssl x509 -in pub.pem -pubkey -noout) -in k -out p/part.key
+          openssl pkeyutl -encrypt -pubin -inkey run.pub -in k -out p/part.key2; ls -la p
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "f${{ matrix.j }}", path: khapakay/p, retention-days: 7, compression-level: 0}
+  finish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "khapakay\nlibrary", fetch-depth: 1}
+      - name: key of this run (never leaves this machine)
+        run: |
+          openssl genrsa -out $RUNNER_TEMP/run.pem 3072; openssl rsa -in $RUNNER_TEMP/run.pem -pubout -out run.pub; cat run.pub
+      - uses: actions/upload-artifact@v4
+        with: {name: runkey, path: run.pub, retention-days: 7}
+      - name: tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq handbrake-cli ffmpeg >/dev/null; HandBrakeCLI --version 2>/dev/null | head -1
+          mkdir -p $HOME/pw && cd $HOME/pw && npm init -y >/dev/null && npm i playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
+      - name: film
+        run: |
+          cd khapakay; cat assets/a.* | tar xJ -C w; cp ../library/hero/hero.* w/; NODE_PATH=$HOME/pw/node_modules bash finish.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: film, path: khapakay/sealed, retention-days: 30, compression-level: 0}
