@@ -17,6 +17,7 @@ A film is not finished without its cover. Send both together. What is proven and
 4. **One subject fills about a third to a half of the frame**, its outline free from the background: light against dark, warm against cold. Three things at most: subject, danger, text. No logo, arrows only if the eye would miss the point.
 5. **Made for the small size.** In the profile it is about 120 points wide. Everything that matters must be readable there.
 6. **Safe places** (1080 x 1920): the profile shows the middle 3:4, so the top and bottom 240 px are cut off; on the film TikTok puts its buttons at the right and the caption at the bottom. Text, face and action between y 260 and 1440, x 60 to 930.
+   Seen on the real profile: the upload of an own cover works on this account; a new film carries an age badge ("2h ago") at the top left, the number of views stands at the bottom left. So start the text at y 330 or lower and keep the top left corner (about 400 px wide, y 240 to 420) and the bottom left empty.
 7. **True to the subject and decent**: no blood, no false drama, no real person's face without their consent, nothing the film does not show. Same font and text style in every cover, so the profile looks like one channel; picture and colours fit the topic.
 
 ## How to make it
