@@ -1,0 +1,44 @@
+name: karez frames
+on:
+  push:
+    paths: ['karez/go.txt']
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        j: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: karez
+          fetch-depth: 1
+      - name: browser
+        run: |
+          mkdir -p $HOME/pw && cd $HOME/pw && npm init -y >/dev/null && npm i playwright@1.63.0 && npx playwright install --with-deps --only-shell chromium
+      - name: frames
+        working-directory: karez
+        run: |
+          cat assets/a.* | tar xJ
+          nproc; (python3 -m http.server 8124 --bind 127.0.0.1 --directory w >/dev/null 2>&1 &); sleep 1
+          NODE_PATH=$HOME/pw/node_modules W=$(nproc) node render_ci.js ${{ matrix.j }} 20 $(cat go.txt)
+      - name: seal
+        if: always()
+        working-directory: karez
+        run: |
+          openssl rand -hex 32 > key; tar cf - out | openssl enc -aes-256-ctr -pbkdf2 -pass file:key > part.bin
+          openssl pkeyutl -encrypt -pubin -inkey <(openssl x509 -in pub.pem -pubkey -noout) -in key -out part.key; ls -la part.*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p${{ matrix.j }}
+          path: |
+            karez/part.bin
+            karez/part.key
+          retention-days: 3
+          compression-level: 0
