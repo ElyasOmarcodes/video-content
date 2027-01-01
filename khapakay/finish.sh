@@ -2,8 +2,8 @@
 # Last job: waits for the sealed letters and sound, then for all frames, joins them and squeezes the film with HandBrake. Everything private stays sealed.
 set -u; cd "$(dirname "$0")"; read A B N < go.txt; JOBS=${JOBS:-10}; API="repos/$GITHUB_REPOSITORY"; T0=$(date +%s); el(){ echo $(( $(date +%s)-T0 )); }
 echo "waiting for the sealed bundle"
-while :; do gh api "$API/contents/khapakay/seal/$GITHUB_RUN_ID.key?ref=$GITHUB_REF_NAME" -H 'Accept: application/vnd.github.raw' > s.key 2>/dev/null && break; [ $(el) -gt 5400 ] && { echo 'no bundle'; exit 1; }; sleep 20; done
-gh api "$API/contents/khapakay/seal/$GITHUB_RUN_ID.bin?ref=$GITHUB_REF_NAME" -H 'Accept: application/vnd.github.raw' > s.bin
+while :; do git fetch -q --depth 1 origin "$GITHUB_REF_NAME" 2>/dev/null && git cat-file -e FETCH_HEAD:khapakay/seal/$GITHUB_RUN_ID.key 2>/dev/null && break; [ $(el) -gt 5400 ] && { echo 'no bundle'; exit 1; }; sleep 15; done
+git cat-file blob FETCH_HEAD:khapakay/seal/$GITHUB_RUN_ID.key > s.key; git cat-file blob FETCH_HEAD:khapakay/seal/$GITHUB_RUN_ID.bin > s.bin; ls -la s.key s.bin
 openssl pkeyutl -decrypt -inkey "$RUNNER_TEMP/run.pem" -in s.key -out s.k && openssl enc -d -aes-256-ctr -pbkdf2 -pass file:s.k -in s.bin | tar x -C w || { echo 'bundle does not open'; exit 1; }
 echo "bundle open after $(el) s"; (python3 -m http.server 8131 --bind 127.0.0.1 --directory w >/dev/null 2>&1 &); sleep 1
 mkdir -p ov; for k in 0 1 2 3; do node w/ovl.js run $k 4 $A $B ov & done; wait $(jobs -p | tail -4); echo "letters $(ls ov | wc -l)"
