@@ -27,6 +27,7 @@ Order: facts -> hook -> text -> voice (3 takes, choose by check) -> word times -
 
 - Letters stay separate from the 3D picture, so text, name or logo can change without rendering again.
 - Everything on screen is a function of time, so parts can be rendered in any order.
+- **The voice is never in a hurry**: it tells a story calmly, like a person who wants to be understood (about 130 to 140 words a minute, pauses included). Before each paragraph a direction in brackets for the feeling, [pause] after each idea, [long pause] before a question or a reveal. Try it on two paragraphs, count words per minute, then make one take. A hurried voice also makes hurried pictures.
 - Voice: see `profile/profile.json`; ask for 3 takes in one go. Music: calm instrumental bed under the voice.
 - Kaggle: at most 2 GPU jobs at once, private; do not upload voice, script, photos or font.
 - Not included: the user's voice recordings, music and sound effects (add your own to `vo2/` and `snd/raw/`).
