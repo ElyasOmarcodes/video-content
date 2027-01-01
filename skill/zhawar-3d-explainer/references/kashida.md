@@ -27,7 +27,7 @@ A kashida is the joining stroke itself, drawn longer. Where two letters do not j
 Equal places: the one nearer the end of the word. Words of four letters take it best; in long words keep it short.
 
 ## 4. How many, how long
-- **One per word. One per caption row.** Two only if the caption has two rows, and then not above each other (calligraphers call that the stairs fault).
+- **One per word. Two or three words in every caption row** (wish of the account's owner): the key word with the longest stroke (1.05 of the letter size), the others shorter (0.72). Only words for which `kashida.js` gives a place; a row without such a word stays plain. Measure the words with the canvas direction set to rtl, or a hole opens behind the drawn word.
 - On the word that carries the meaning; if that word has no place, no kashida in that caption. Never move it to a small word (به, له, دی, او) only to have one.
 - Length about 0.6 to 1.3 of the letter height. Too long tears the word apart. Dots and marks stay over their own letter.
 - It lies exactly on the joining line of the font, same thickness, no gap, no step; the letters on both sides keep their joined shape (draw the two parts with ZWJ). Look at it at 4x size once per font.

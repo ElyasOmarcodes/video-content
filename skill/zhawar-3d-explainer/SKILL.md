@@ -60,3 +60,9 @@ Then look yourself:
 - Changes to this folder last only where it is stored. If the skill is installed read-only or the session is temporary, send the user the updated skill as a zip at the end, and say why.
 
 Never put the user's voice, photos, scripts or font in a public place.
+
+## Ready character, night render, calm face (lessons of the third film)
+
+- The man of the third film is ready for use: `library/hero` in the repository (body, bones, living eyes, cloth). A new one of the same kind: one approved picture, then `meshy_v7_1_multi_image_to_3d` with `enable_rigging`, `include_fingers`, `skeleton_template:"mixamo"`; eyes and lids are drawn in the skin by `hero.js`.
+- A tool in a hand (pen, rope, spade) must really be held: place the hand so that the tip of the tool meets its target, then put the tool between thumb and forefinger. Look at it from close by.
+- Render overnight without anybody watching: `.github/workflows/khapakay.yml` and `khapakay/finish.sh`. Nineteen machines draw every 19th frame, so no seam can be seen; a twentieth adds letters and sound and squeezes the film with HandBrake. About 92 s per frame with 14 passes. Letters, voice and font go to the run sealed with a key that this run makes itself. Always try one second of film first.
