@@ -25,7 +25,7 @@ Words such as here, this, look, inside, and every number that belongs to a place
 - If the text has no time for this, make the text longer or show fewer steps. Never squeeze the picture.
 
 ## Storyboard must answer, for every sentence
-| said | where does the eye go? | what competes, and how is it held back? | link to the previous picture | seconds of stillness |
+| said | what is SEEN happening, start to end (`scenes.md`) | where does the eye go? | what competes, and how is it held back? | how does the camera get here from the last picture (`camera.md`) | seconds of stillness |
 
 ## Test before rendering
 - `scripts/scenecheck.js` measures at every pointing word: is the part near the middle, large enough, not covered, camera calm?

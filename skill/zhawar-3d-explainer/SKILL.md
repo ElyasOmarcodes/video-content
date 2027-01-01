@@ -5,6 +5,8 @@ description: Make short vertical 3D explainer videos (how does it work, why, wha
 
 # ژور لید: 3D explainers
 
+**Four faults the user found in a published film. They must never come back (each has a check, section 5):** impossible kashida; bodies sunk in the ground; a scene that only hints at the sentence; hard cuts instead of a camera flight.
+
 Goal: a person who never studied the subject, even a child, watches to the end and understands. What is shown, inside and out, is true to reality.
 
 Talk to the user in their language (Pashto by default), short and plain. Work in the order below. **Three points stop and wait for the user: hook, text, and (for the first film of a new look) sample stills.** Between them, work on without asking.
@@ -29,18 +31,27 @@ The start decides whether the film is watched. **Read `references/hook.md`.** Fi
 ## 4. Scenes
 **Read `references/scenes.md`** (nothing floats, camera above ground, how to show one part: lift out, ghost, take apart) and `references/look.md` (camera, letters, sharpness, end card).
 - **Read `references/guide-the-eye.md`**: when the voice says "here", the eye must already be there; every new part starts from the last known one; repeated steps are counted out.
+- **Show the sentence itself** (`references/scenes.md`, first part): what the voice says happens in the picture, whole and in order, not as a hint.
+- **One flight, no cuts** (`references/camera.md`): write the camera's way through the whole film BEFORE building the scenes, and build them in one world.
 - One storyboard line per sentence, with the table from that file, plus the side and the mode that shows the part.
 - Build in three.js (`references/production.md`; working example in `example/code`). No Blender.
 
 ## 5. Checks before the long render
-1. Automatic scene check reports no problems (`scripts/scenecheck.js`; list the film's objects and pointing words).
-2. Look at stills of every scene at full size, not only thumbnails.
-3. Freeze test at every pointing word and across every change of place (`references/guide-the-eye.md`): in one second, with the text covered, is it clear which part is meant and where it sits?
-4. First two seconds without sound: does it still make one stop?
+**Gate: no long render while one of these four reports anything.** Render a small quick version of the whole film for the second.
+1. `scripts/scenecheck.js` (stands on the ground, eye is led) and `scripts/overlap.js` (real bodies against ground, walls and each other, every half second while they are seen). Correct and run again until empty.
+2. `scripts/cuts.py film.mp4 allowed.txt`: 0 cuts without permission.
+3. `scripts/kashida.js --test`, and every long-drawn word comes from it.
+4. Sentence test: show the stills in order without text or sound. Can one say the sentence from the picture? If not, the scene is wrong.
+
+Then look yourself:
+5. Look at stills of every scene at full size, not only thumbnails.
+6. Freeze test at every pointing word and across every change of place (`references/guide-the-eye.md`): in one second, with the text covered, is it clear which part is meant and where it sits?
+7. First two seconds without sound: does it still make one stop?
 
 ## 6. Render, sound, deliver
 - Report progress in percent. Tell the user at once when a queued render starts. Send the finished film immediately, before any extra polishing.
 - Check the file: decodes, length, loudness about -14 LUFS, no black or frozen frames. You cannot hear the voice: say so and ask the user to listen.
+- **With every film comes its thumbnail, without being asked: read `references/thumbnail.md`.**
 - With the film give a short caption: one question line, one call to comment, 3 well known English hashtags of which one names the topic. Remind the user to turn on the AI-generated label if the voice is synthetic. Never promise that it will go viral.
 
 ## 7. Learn
