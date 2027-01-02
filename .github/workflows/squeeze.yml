@@ -1,0 +1,30 @@
+name: squeeze film
+on:
+  push:
+    paths: ['khapakay/squeeze.txt']
+permissions:
+  contents: read
+jobs:
+  squeeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: khapakay/squeeze.txt, sparse-checkout-cone-mode: false, fetch-depth: 1}
+      - run: |
+          openssl genrsa -out $RUNNER_TEMP/run.pem 3072; openssl rsa -in $RUNNER_TEMP/run.pem -pubout -out run.pub
+      - uses: actions/upload-artifact@v4
+        with: {name: runkey, path: run.pub, retention-days: 3}
+      - run: sudo apt-get update -q && sudo apt-get install -yq handbrake-cli ffmpeg >/dev/null
+      - name: wait, open, squeeze, seal
+        run: |
+          I=$GITHUB_RUN_ID; D=khapakay/seal; for i in $(seq 120); do git fetch -q --depth 1 origin "$GITHUB_REF_NAME" && git cat-file -e FETCH_HEAD:$D/$I.key 2>/dev/null && break; sleep 15; done
+          git cat-file blob FETCH_HEAD:$D/$I.key > s.key; for f in $(git ls-tree --name-only FETCH_HEAD $D/ | grep "$I.v"); do git cat-file blob FETCH_HEAD:$f; done > s.bin
+          openssl pkeyutl -decrypt -inkey $RUNNER_TEMP/run.pem -in s.key -out k; openssl enc -d -aes-256-ctr -pbkdf2 -pass file:k -in s.bin -out in.mp4; rm s.bin
+          S=$(stat -c %s in.mp4); L=$(ffprobe -v error -show_entries format=duration -of csv=p=0 in.mp4); P=$(cat khapakay/squeeze.txt | cut -d' ' -f1); V=$(python3 -c "print(int($S*$P/100*8/$L/1000-192))"); echo "in $S bytes, video $V kbit"
+          mkdir -p o sealed; HandBrakeCLI -i in.mp4 -o o/khapakay.mp4 -f av_mp4 -O -e x265 -b $V --multi-pass --encoder-preset slow -r 30 --cfr -E av_aac -B 192 --crop 0:0:0:0 --non-anamorphic -w 1080 -l 1920 > hb.log 2>&1 || HandBrakeCLI -i in.mp4 -o o/khapakay.mp4 -f av_mp4 -O -e x265 -b $V --two-pass --encoder-preset slow -r 30 --cfr -E av_aac -B 192 --crop 0:0:0:0 --non-anamorphic -w 1080 -l 1920 > hb.log 2>&1
+          tail -3 hb.log; O=$(stat -c %s o/khapakay.mp4); echo "RESULT $S -> $O, smaller by $((100-100*O/S)) %"; ffmpeg -hide_banner -i o/khapakay.mp4 -i in.mp4 -lavfi "[0:v][1:v]ssim" -f null - 2>&1 | grep SSIM
+          openssl rand -hex 32 > k2; tar cf - -C o . | openssl enc -aes-256-ctr -pbkdf2 -pass file:k2 > sealed/film.bin
+          git cat-file blob FETCH_HEAD:khapakay/pub.pem > pub.pem; openssl pkeyutl -encrypt -pubin -inkey <(openssl x509 -in pub.pem -pubkey -noout) -in k2 -out sealed/film.key
+      - uses: actions/upload-artifact@v4
+        with: {name: film, path: sealed, retention-days: 30, compression-level: 0}
