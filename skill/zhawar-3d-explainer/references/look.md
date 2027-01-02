@@ -9,7 +9,7 @@
 ## Letters
 - Font: `profile/font.ttf` (the user's). Never make it thinner or change its shape. Where it should look lighter: smaller size and longer kashida.
 - Small. The first version was far too big and was rejected.
-- Kashida (تطویل) on key words, growing as the word is spoken. One per caption row, and only where `scripts/kashida.js` allows it: read `kashida.md`. Never by hand.
+- Kashida (تطویل) on key words, growing as the word is spoken. Two or three words per caption row, and only where `scripts/kashida.js` allows it: read `kashida.md`. Never by hand.
 - Key words in another colour and a little bigger. Captions appear word by word with the voice, inside the safe area (clear of TikTok's buttons on the right and text at the bottom).
 - The font has no Pashto 4, 5, 6: these fall back to IBM Plex Sans Arabic.
 - Labels point at the part, stay off the captions and off each other.
