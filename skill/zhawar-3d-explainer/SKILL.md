@@ -15,6 +15,7 @@ Talk to the user in their language (Pashto by default), short and plain. Work in
 - **Read `references/topics.md`**: which kind of topic is this, and what does that kind need? Never carry scenes, objects or wording over from an earlier film just because they exist.
 - Collect facts from reliable sources: real parts, sizes, numbers, order of assembly. Keep the links. State what is estimated.
 - Collect the questions ordinary people already ask about the subject. The film answers these.
+- **Collect exact technical knowledge too, as the topic needs it**: how it works step by step, causes, materials, sizes, numbers, the correct names. The explanation stands on this knowledge, told in simple words: simple never means vague or wrong. Every sentence that claims something has a source in the notes; what sources disagree about is left out or called uncertain.
 
 ## 2. Hook: the user picks
 The start decides whether the film is watched. **Read `references/hook.md`.** Find the 5 or so most surprising points of this topic yourself, show them to the user as numbered hooks with your favourite marked, and wait for the choice. Never open with a greeting, a logo, or "today we will".
@@ -61,11 +62,5 @@ Then look yourself:
 
 Never put the user's voice, photos, scripts or font in a public place.
 
-## Ready character, night render, calm face (lessons of the third film)
-
-- The man of the third film is ready for use: `library/hero` in the repository (body, bones, living eyes, cloth). A new one of the same kind: one approved picture, then `meshy_v7_1_multi_image_to_3d` with `enable_rigging`, `include_fingers`, `skeleton_template:"mixamo"`; eyes and lids are drawn in the skin by `hero.js`.
-- A tool in a hand (pen, rope, spade) must really be held: place the hand so that the tip of the tool meets its target, then put the tool between thumb and forefinger. Look at it from close by.
-- Where to render: Kaggle first (T4, two kernels side by side: 3957 frames with 14 passes took about 20 minutes of GPU quota in all; the queue may take half an hour). The quota is renewed every Saturday 00:00 UTC. GitHub's free machines have no graphics card: nineteen of them finished only a quarter of the film in five hours. Use GitHub for joining and squeezing, not for drawing. Never let a script fill missing frames with copies without saying so.
-- Squeeze: `.github/workflows/squeeze.yml`, HandBrake, H.265, slow, two passes, aimed at 18 % of the size (230 MB became 42 MB, SSIM 0.975). Private things go to GitHub only sealed.
-- TikTok caption: one short line that is a hook and a question, one call to comment, three hashtags, about 120 signs in all. Sources (anatomy and so on) go into the first comment.
-- Free voice for drafts: debpalash/VoiceStudio (OmniVoice, language `ps`, ten seconds of clean sample with its exact words, `speed=.82`). Plain text is read as well as text with vowel marks. The model is CC-BY-NC: drafts only, not for films that earn money.
+## Lessons of the third film
+**Read `references/film3-lessons.md`** before storyboard, character, voice, render and delivery.

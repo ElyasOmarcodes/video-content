@@ -6,7 +6,7 @@
 - Show the problem first, then the solution, then its name.
 - Three "secrets" or steps work well. Longer than 60 seconds; about 100 seconds was right for the first film.
 - Numbers: few, rounded, and true. "About" where it is an estimate.
-- Near the end a question the viewer can answer in a comment, then the call to follow.
+- Near the end a question the viewer can answer in a comment, then the call to follow. **If the user states a limit or a wish of their own (length, number of words, how it ends, no question, no call to follow), that wish goes before these defaults**, for that film.
 
 ## Vowel marks (اعراب)
 - Mark the whole text, not only hard words: the voice reads what is written.

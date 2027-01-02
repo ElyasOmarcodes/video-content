@@ -28,13 +28,14 @@ Order: facts -> hook -> text -> voice (3 takes, choose by check) -> word times -
 - Letters stay separate from the 3D picture, so text, name or logo can change without rendering again.
 - Everything on screen is a function of time, so parts can be rendered in any order.
 - **The voice is never in a hurry**: it tells a story calmly, like a person who wants to be understood (about 130 to 140 words a minute, pauses included). Before each paragraph a direction in brackets for the feeling, [pause] after each idea, [long pause] before a question or a reveal. Try it on two paragraphs, count words per minute, then make one take. A hurried voice also makes hurried pictures.
+- **No voice tool connected** (ElevenLabs / Higgsfield missing, or no credit): do not take another voice by yourself. Ask the user for a sound file of the voice: send the approved voice text with the directions for feeling, ask for one clear recording without music (mp3, wav or m4a), then use exactly that file: check it against the text, find the word times, build the film on them.
 - Voice: see `profile/profile.json`; ask for 3 takes in one go. Music: calm instrumental bed under the voice.
 - Kaggle: at most 2 GPU jobs at once, private; do not upload voice, script, photos or font.
 - Not included: the user's voice recordings, music and sound effects (add your own to `vo2/` and `snd/raw/`).
 
 ## Where to render (decided by the user)
-1. Kaggle GPU, if connected and with hours left. 30 free hours a week, back on Saturday 00:00 UTC. The first film's final render took 27 minutes of GPU, so waste none on tests.
-2. Otherwise: the processor of the session, however long it takes. Do not rent a GPU and do not ask about it again.
+1. Kaggle GPU, if connected and with hours left. 30 free hours a week, back on Saturday 00:00 UTC. Waste none on tests. **Before the render, offer it with numbers and wait for the yes**: "this render will use about X of your weekly 30 hours; Y are used already, about Z remain". X comes from a few measured frames of the slowest scene times the number of frames (films so far: 27 and about 20 minutes). If the used hours cannot be read, say so. Kaggle's hours are free; if anything would cost money, say that first.
+2. Otherwise: the processor of the session, however long it takes. No paid GPU from other companies, and do not ask about it again.
 
 On the processor (4 cores, measured on two frames of the turbine film): about 9 to 32 s per 1080x1920 frame at 1 sample, and time grows with the samples. So, before starting:
 - design for it: fewer trees and grass, less glass, still or slow backgrounds, render each frame at 2-3 samples; compare one still with the GPU look
